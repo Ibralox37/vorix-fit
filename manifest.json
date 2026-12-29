@@ -1,0 +1,16 @@
+{
+  "name": "Vorix Fit",
+  "short_name": "Vorix Fit",
+  "description": "Das Crosstrainer-Tagebuch von VORIX: Training eintragen und sehen, wie du dich steigerst.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03070d",
+  "theme_color": "#03070d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
