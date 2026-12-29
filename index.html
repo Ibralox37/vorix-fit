@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<!-- ==========================================================
+     VORIX FIT – das Crosstrainer-Tagebuch im Vorix-Design
+     © 2026 Ibralox37 / VORIX – WE CREATE GAMES
+
+     Gebaut am 29.12.2026. Nach dem Training eintragen: wie lange,
+     wie weit, Kalorien, Puls, Stufe. Die App zeigt die Woche, den
+     Durchschnitt, Rekorde und ob man sich steigert.
+
+     Alles bleibt auf dem Gerät (Speicher im Browser: vorixFit).
+     Die App schickt nichts ins Internet und lädt nichts von fremden
+     Adressen, auch die Schriften liegen im Ordner schrift/.
+
+     Dateien: index.html (diese Seite), manifest.json, symbol.svg,
+     icon-192.png, icon-512.png, apple-touch-icon.png, schrift/.
+     Selbsttest: index.html?selbsttest   Beispiel-Zahlen: index.html?demo
+========================================================== -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>VORIX FIT – Crosstrainer-Tagebuch</title>
+<meta name="description" content="VORIX FIT: das kostenlose Crosstrainer-Tagebuch. Training eintragen und sehen, wie die Woche läuft, wie der Durchschnitt ist und ob man sich steigert. Alles bleibt auf dem eigenen Gerät.">
+<link rel="canonical" href="https://ibralox37.github.io/vorix-fit/">
+<link rel="icon" type="image/svg+xml" href="symbol.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#03070d">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vorix Fit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:site_name" content="VORIX – WE CREATE GAMES">
+<meta property="og:title" content="VORIX FIT – Crosstrainer-Tagebuch">
+<meta property="og:description" content="Training eintragen und sehen, wie du dich steigerst. Kostenlos, alles bleibt auf deinem Gerät.">
+<meta property="og:image" content="https://ibralox37.github.io/vorix-fit/icon-512.png">
+<meta property="og:url" content="https://ibralox37.github.io/vorix-fit/">
+<meta property="og:type" content="website">
+<style>
+/* ============ Grund-Design „Vorix Blau" (wie VORIX HQ und Vorix Cash) ============ */
+@font-face { font-family: "Orbitron"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(schrift/orbitron.woff2) format("woff2"); }
+@font-face { font-family: "Rajdhani"; font-style: normal; font-weight: 500; font-display: swap; src: url(schrift/rajdhani-500.woff2) format("woff2"); }
+@font-face { font-family: "Rajdhani"; font-style: normal; font-weight: 600; font-display: swap; src: url(schrift/rajdhani-600.woff2) format("woff2"); }
+@font-face { font-family: "Rajdhani"; font-style: normal; font-weight: 700; font-display: swap; src: url(schrift/rajdhani-700.woff2) format("woff2"); }
+:root {
+  --blau: #00aaff; --blau-tief: #0a5cff; --hell: #8fdcff; --dunkel: #03070d; --karte: #0a1424; --linie: rgba(120,190,255,.14);
+  --gruen: #2fcf78; --gelb: #ffc83d; --rot: #ff6b7c;
+  --orbitron: "Orbitron", "Rajdhani", Arial, sans-serif; --rajdhani: "Rajdhani", "Segoe UI", Arial, sans-serif;
+  --weich: cubic-bezier(.16,1,.3,1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  color: #fff; font-family: var(--rajdhani); font-weight: 600; font-size: 18px; line-height: 1.4; min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  background: radial-gradient(900px 620px at 50% -12%, rgba(0,120,255,.26), transparent 62%), radial-gradient(700px 520px at 105% 108%, rgba(10,92,255,.16), transparent 60%), var(--dunkel);
+  background-attachment: fixed; -webkit-text-size-adjust: 100%;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+.app { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom)); }
+
+/* Kopf */
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.marke { display: flex; align-items: center; gap: 10px; font-family: var(--orbitron); font-weight: 900; letter-spacing: .16em; font-size: 17px; }
+.marke svg { width: 30px; height: 30px; filter: drop-shadow(0 0 7px rgba(0,170,255,.8)); }
+.marke b { color: var(--blau); }
+.rund { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(140,200,255,.25); background: rgba(255,255,255,.05); font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; transition: border-color .25s, background .25s, opacity .25s; }
+.rund:active { border-color: var(--blau); background: rgba(0,150,255,.18); }
+.rund:disabled { opacity: .25; }
+.rund svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.demo { margin: 0 0 14px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,200,61,.45); color: var(--gelb); font-size: 15px; text-align: center; }
+
+/* Karten und Titel */
+.seite { animation: rein .5s var(--weich) both; }
+@keyframes rein { from { opacity: 0; transform: translateY(14px); } }
+.karte { border-radius: 22px; padding: 16px; margin-bottom: 12px; background: linear-gradient(165deg, #0e1b31, #070d18 72%); border: 1px solid var(--linie); box-shadow: 0 18px 50px rgba(0,0,0,.42); }
+.titel { font-family: var(--orbitron); font-size: 12px; letter-spacing: .3em; color: var(--blau); margin: 22px 2px 10px; }
+.klein { font-size: 15px; color: rgba(255,255,255,.62); margin-top: 10px; }
+.leer { padding: 18px 14px; border-radius: 18px; border: 1px dashed rgba(140,200,255,.28); color: rgba(255,255,255,.7); text-align: center; }
+
+/* Heute: Ring */
+.ringkarte { position: relative; display: flex; align-items: center; justify-content: center; padding: 20px 16px; }
+.ring { width: 220px; height: 220px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 16; }
+.ring .bahn { stroke: rgba(140,200,255,.13); }
+.ring .fort { stroke: url(#ringFarbe); stroke-linecap: round; transition: stroke-dashoffset 1s var(--weich); filter: drop-shadow(0 0 8px rgba(0,170,255,.7)); }
+.ringmitte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.ringmitte small { font-family: var(--orbitron); font-size: 10px; letter-spacing: .3em; color: var(--hell); opacity: .85; }
+.ringmitte b { font-family: var(--orbitron); font-weight: 900; font-size: 54px; line-height: 1.05; }
+.ringmitte span { font-size: 16px; color: rgba(255,255,255,.72); }
+.ringmitte em { font-style: normal; font-family: var(--orbitron); font-size: 11px; letter-spacing: .16em; margin-top: 6px; color: var(--hell); }
+.ringmitte em.geschafft { color: var(--gruen); }
+.drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.drei div { border-radius: 18px; padding: 12px 6px; text-align: center; background: rgba(10,20,36,.85); border: 1px solid var(--linie); min-width: 0; }
+.drei small, .raster small { display: block; font-family: var(--orbitron); font-size: 9px; letter-spacing: .22em; color: var(--hell); opacity: .8; }
+.drei b { display: block; font-family: var(--orbitron); font-weight: 900; font-size: 26px; line-height: 1.25; }
+.drei span { font-size: 14px; color: rgba(255,255,255,.6); }
+.gross { display: block; width: 100%; padding: 17px 14px; border: 0; border-radius: 18px; font-family: var(--orbitron); font-weight: 900; font-size: 15px; letter-spacing: .14em; color: #fff; background: linear-gradient(120deg, var(--blau-tief), var(--blau)); box-shadow: 0 12px 34px rgba(0,120,255,.38); transition: transform .2s var(--weich), box-shadow .2s; }
+.gross:active { transform: scale(.98); box-shadow: 0 6px 18px rgba(0,120,255,.3); }
+.gross.laeuft { background: linear-gradient(120deg, #0b7a43, var(--gruen)); box-shadow: 0 12px 34px rgba(47,207,120,.3); }
+.zweit { display: block; width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(140,200,255,.28); background: rgba(255,255,255,.04); font-family: var(--orbitron); font-weight: 700; font-size: 13px; letter-spacing: .12em; }
+.zweit:active { border-color: var(--blau); }
+.zweit.rot { border-color: rgba(255,107,124,.5); color: var(--rot); }
+.zweit.sicher { background: rgba(255,107,124,.16); border-color: var(--rot); color: #fff; }
+
+/* Ein Training */
+.training { display: block; width: 100%; text-align: left; border-radius: 18px; padding: 13px 14px; margin-bottom: 9px; background: rgba(10,20,36,.85); border: 1px solid var(--linie); font-size: 18px; }
+button.training:active { border-color: var(--blau); }
+.training .oben { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.training .wann { color: rgba(255,255,255,.72); }
+.training .min { font-family: var(--orbitron); font-weight: 900; font-size: 22px; white-space: nowrap; }
+.training .min small { font-family: var(--rajdhani); font-weight: 600; font-size: 15px; color: rgba(255,255,255,.6); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips span { padding: 3px 10px; border-radius: 20px; font-size: 14px; background: rgba(0,150,255,.12); border: 1px solid rgba(140,200,255,.2); color: var(--hell); }
+.sterne { color: var(--gelb); letter-spacing: .1em; white-space: nowrap; }
+.sterne i { font-style: normal; color: rgba(255,255,255,.2); }
+.urteil { margin-top: 9px; font-size: 16px; color: rgba(255,255,255,.85); }
+
+/* Woche */
+.wochenwahl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.wtitel { font-family: var(--orbitron); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-align: center; }
+.wtitel small { display: block; font-family: var(--rajdhani); font-weight: 600; font-size: 15px; letter-spacing: 0; color: rgba(255,255,255,.62); }
+.balken { position: relative; display: flex; align-items: flex-end; gap: 7px; height: 176px; }
+.spalte { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.spalte em { font-style: normal; font-family: var(--orbitron); font-size: 11px; font-weight: 700; color: var(--hell); margin-bottom: 4px; min-height: 14px; white-space: nowrap; }
+.spalte i { display: block; width: 100%; max-width: 32px; min-height: 3px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--blau), var(--blau-tief)); box-shadow: 0 0 14px rgba(0,150,255,.35); transition: height .7s var(--weich); }
+.spalte i.null { background: rgba(140,200,255,.16); box-shadow: none; }
+.spalte b { height: 20px; margin-top: 6px; font-family: var(--orbitron); font-weight: 500; font-size: 10px; letter-spacing: .06em; color: rgba(255,255,255,.55); white-space: nowrap; }
+.spalte.heute b { color: #fff; font-weight: 900; }
+.spalte.heute i { background: linear-gradient(180deg, #9be8ff, var(--blau)); }
+.ziellinie { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgba(47,207,120,.75); pointer-events: none; }
+.zielzeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fortschritt { height: 12px; border-radius: 8px; background: rgba(140,200,255,.13); overflow: hidden; margin-top: 10px; }
+.fortschritt i { display: block; height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, var(--blau-tief), var(--blau)); transition: width .8s var(--weich); }
+.fortschritt i.voll { background: linear-gradient(90deg, #0b9a55, var(--gruen)); }
+.raster { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.raster div { border-radius: 18px; padding: 12px 14px; background: rgba(10,20,36,.85); border: 1px solid var(--linie); min-width: 0; }
+.raster b { display: block; font-family: var(--orbitron); font-weight: 900; font-size: 21px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.raster b small { display: inline; font-family: var(--rajdhani); font-weight: 600; font-size: 14px; letter-spacing: 0; color: rgba(255,255,255,.6); opacity: 1; }
+
+/* Analyse */
+.trend { font-size: 19px; line-height: 1.3; margin-bottom: 14px; }
+.trend.hoch { color: var(--gruen); } .trend.runter { color: var(--gelb); }
+.wahl { display: flex; gap: 7px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.wahl::-webkit-scrollbar { display: none; }
+.wahl button { flex-shrink: 0; padding: 8px 14px; border-radius: 30px; border: 1px solid rgba(140,200,255,.22); background: rgba(255,255,255,.04); font-family: var(--orbitron); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+.wahl button.an { background: rgba(0,150,255,.24); border-color: var(--blau); }
+.reihe { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--linie); }
+.reihe:last-child { border-bottom: 0; padding-bottom: 2px; } .reihe:first-child { padding-top: 2px; }
+.reihe span small { display: block; font-size: 14px; color: rgba(255,255,255,.55); }
+.reihe b { font-family: var(--orbitron); font-weight: 700; font-size: 16px; color: var(--hell); white-space: nowrap; }
+
+/* Liste */
+.monat { font-family: var(--orbitron); font-size: 11px; letter-spacing: .28em; color: var(--blau); margin: 20px 2px 10px; display: flex; justify-content: space-between; gap: 10px; }
+.monat span { color: rgba(255,255,255,.55); letter-spacing: .08em; }
+
+/* Leiste unten */
+.leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(3,7,13,0), rgba(3,7,13,.94) 32%); }
+.leiste div { display: flex; width: 100%; max-width: 488px; border-radius: 22px; padding: 6px; background: rgba(10,20,36,.96); border: 1px solid var(--linie); box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.leiste button { flex: 1; min-width: 0; border: 0; background: none; border-radius: 16px; padding: 8px 2px 7px; font-family: var(--orbitron); font-size: 9px; font-weight: 700; letter-spacing: .12em; color: rgba(255,255,255,.5); transition: color .2s, background .2s; }
+.leiste svg { display: block; width: 22px; height: 22px; margin: 0 auto 4px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.leiste button.an { color: #fff; background: rgba(0,150,255,.2); }
+
+/* Blatt (Eintragen, Einstellungen) */
+.blatt { position: fixed; inset: 0; z-index: 20; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(900px 620px at 50% -12%, rgba(0,120,255,.22), transparent 62%), var(--dunkel); animation: hoch .35s var(--weich) both; }
+@keyframes hoch { from { opacity: 0; transform: translateY(30px); } }
+.blatt .innen { max-width: 520px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom)); }
+.blatt-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.blatt-kopf h2 { margin: 0; font-family: var(--orbitron); font-size: 16px; letter-spacing: .14em; }
+.feld { display: block; padding: 11px 14px; margin-bottom: 10px; border-radius: 18px; background: rgba(3,8,16,.6); border: 1px solid var(--linie); transition: border-color .25s, box-shadow .25s; }
+.feld:focus-within { border-color: var(--blau); box-shadow: 0 0 0 3px rgba(0,170,255,.16); }
+.feld small { display: block; font-family: var(--orbitron); font-size: 10px; letter-spacing: .26em; color: var(--hell); opacity: .85; margin-bottom: 4px; }
+.feld small i { font-style: normal; letter-spacing: .08em; color: rgba(255,255,255,.45); }
+.feld input, .feld textarea { display: block; width: 100%; background: none; border: 0; outline: none; color: #fff; font-family: var(--orbitron); font-weight: 700; font-size: 22px; padding: 2px 0; min-height: 34px; -webkit-appearance: none; appearance: none; }
+.feld input::placeholder { color: rgba(255,255,255,.22); }
+.feld textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 400; font-size: 13px; min-height: 96px; resize: vertical; }
+.feld.gross-zahl input { font-size: 34px; font-weight: 900; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.schnell { display: flex; gap: 7px; margin: -2px 0 12px; overflow-x: auto; scrollbar-width: none; }
+.schnell::-webkit-scrollbar { display: none; }
+.schnell button, .gefuehl button { flex: 1; min-width: 52px; padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(140,200,255,.22); background: rgba(255,255,255,.04); font-family: var(--orbitron); font-size: 13px; font-weight: 700; }
+.gefuehl { display: flex; gap: 8px; margin-bottom: 14px; }
+.gefuehl button { font-size: 12px; letter-spacing: .1em; padding: 13px 6px; }
+.gefuehl button.an, .schnell button.an { background: rgba(0,150,255,.24); border-color: var(--blau); }
+.uhr { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 10px; border-radius: 18px; background: rgba(3,8,16,.6); border: 1px solid var(--linie); }
+.uhr b { flex: 1; font-family: var(--orbitron); font-weight: 900; font-size: 24px; font-variant-numeric: tabular-nums; }
+.uhr b small { display: block; font-size: 10px; font-weight: 500; letter-spacing: .26em; color: var(--hell); opacity: .85; }
+.uhr button { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(140,200,255,.28); background: rgba(255,255,255,.05); font-family: var(--orbitron); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.uhr button.haupt { background: rgba(0,150,255,.24); border-color: var(--blau); }
+.fehler { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,107,124,.5); color: var(--rot); font-size: 16px; }
+.abstand { height: 10px; }
+.zielwahl { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.zielwahl b { font-family: var(--orbitron); font-weight: 900; font-size: 30px; }
+.zielwahl b small { font-family: var(--rajdhani); font-weight: 600; font-size: 15px; color: rgba(255,255,255,.6); }
+
+.werbung { display: block; text-align: center; text-decoration: none; margin: 22px 0 0; padding: 15px 14px; border-radius: 16px; font-family: var(--orbitron); font-size: 13px; font-weight: 700; letter-spacing: .14em; background: rgba(255,255,255,.04); border: 1px solid rgba(140,200,255,.28); }
+.fuss { text-align: center; font-size: 13px; color: rgba(255,255,255,.4); margin-top: 18px; }
+.hinweis { position: fixed; left: 50%; bottom: calc(108px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; max-width: 86%; padding: 11px 18px; border-radius: 30px; background: rgba(10,24,46,.97); border: 1px solid var(--blau); box-shadow: 0 12px 40px rgba(0,0,0,.6); font-size: 16px; text-align: center; pointer-events: none; animation: hoch .3s var(--weich) both; }
+#selbsttest { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linie); font-size: 14px; text-align: left; white-space: pre-wrap; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <div class="marke">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="rgba(140,200,255,.25)" stroke-width="6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#00aaff" stroke-width="6" stroke-linecap="round" stroke-dasharray="113 151" transform="rotate(-90 32 32)"/><polyline points="17,33 25,33 29,24 34,41 38,29 41,33 47,33" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>VORIX <b>FIT</b></span>
+    </div>
+    <button class="rund" id="btnEinst" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button>
+  </header>
+  <div class="demo" id="demoHinweis" hidden>Beispiel-Zahlen zum Ansehen. Hier wird nichts gespeichert.</div>
+
+  <!-- ================= HEUTE ================= -->
+  <section class="seite" id="seiteHeute">
+    <div class="karte ringkarte">
+      <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+        <defs><linearGradient id="ringFarbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#0a5cff"/></linearGradient></defs>
+        <circle class="bahn" cx="110" cy="110" r="92"/>
+        <circle class="fort" id="ringFort" cx="110" cy="110" r="92" stroke-dasharray="578.05" stroke-dashoffset="578.05"/>
+      </svg>
+      <div class="ringmitte">
+        <small>DIESE WOCHE</small>
+        <b id="hWoche">0</b>
+        <span>von <span id="hZiel">60</span> Minuten</span>
+        <em id="hRest"></em>
+      </div>
+    </div>
+    <div class="drei">
+      <div><small>HEUTE</small><b id="hHeute">0</b><span>Minuten</span></div>
+      <div><small>TRAININGS</small><b id="hAnzahl">0</b><span>diese Woche</span></div>
+      <div><small>SERIE</small><b id="hSerie">0</b><span id="hSerieText">Wochen</span></div>
+    </div>
+    <button class="gross" id="btnNeu">+ TRAINING EINTRAGEN</button>
+    <div class="titel">LETZTES TRAINING</div>
+    <div id="hLetztes"></div>
+    <a class="werbung" href="https://ibralox37.github.io/" target="_blank" rel="noopener">🎮 MEHR VORIX-SPIELE ↗</a>
+    <div id="selbsttest" hidden></div>
+  </section>
+
+  <!-- ================= WOCHE ================= -->
+  <section class="seite" id="seiteWoche" hidden>
+    <div class="wochenwahl">
+      <button class="rund" id="wZurueck" aria-label="Woche davor">‹</button>
+      <div class="wtitel" id="wTitel"></div>
+      <button class="rund" id="wVor" aria-label="Woche danach">›</button>
+    </div>
+    <div class="karte"><div class="balken" id="wBalken"></div></div>
+    <div class="karte">
+      <div class="zielzeile"><span id="wZielText"></span><span class="sterne" id="wSterne"></span></div>
+      <div class="fortschritt"><i id="wZielBalken"></i></div>
+      <div class="klein" id="wVergleich"></div>
+    </div>
+    <div class="raster" id="wRaster"></div>
+  </section>
+
+  <!-- ================= ANALYSE ================= -->
+  <section class="seite" id="seiteAnalyse" hidden>
+    <div class="titel" style="margin-top:4px">SO STEIGERST DU DICH</div>
+    <div class="karte">
+      <div class="trend" id="aTrend"></div>
+      <div class="wahl" id="aWahl">
+        <button data-m="min" class="an">MINUTEN</button><button data-m="km">KM</button><button data-m="kcal">KCAL</button><button data-m="tempo">TEMPO</button><button data-m="anzahl">TRAININGS</button>
+      </div>
+      <div class="balken" id="aBalken"></div>
+      <div class="klein" id="aLegende"></div>
+    </div>
+    <div class="titel">DURCHSCHNITT</div>
+    <div class="raster" id="aSchnitt"></div>
+    <div class="titel">REKORDE</div>
+    <div class="karte" id="aRekorde"></div>
+    <div class="titel">GESAMT</div>
+    <div class="raster" id="aGesamt"></div>
+  </section>
+
+  <!-- ================= LISTE ================= -->
+  <section class="seite" id="seiteListe" hidden>
+    <div id="lListe"></div>
+  </section>
+</div>
+
+<nav class="leiste"><div id="leiste">
+  <button data-seite="Heute" class="an"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>HEUTE</button>
+  <button data-seite="Woche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>WOCHE</button>
+  <button data-seite="Analyse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5l5.5-6 4 3.5 7.5-9M15.5 6h5v5"/></svg>ANALYSE</button>
+  <button data-seite="Liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01"/></svg>LISTE</button>
+</div></nav>
+
+<!-- ================= Blatt: Training eintragen ================= -->
+<div class="blatt" id="blattEintrag" hidden><div class="innen">
+  <div class="blatt-kopf"><h2 id="eTitel">TRAINING EINTRAGEN</h2><button class="rund" id="eZu" aria-label="Schließen">✕</button></div>
+  <div class="uhr" id="uhrKasten">
+    <b><small>STOPPUHR</small><span id="uZeit">00:00</span></b>
+    <button id="uNull" hidden>NULL</button>
+    <button id="uFertig" hidden>ÜBERNEHMEN</button>
+    <button id="uStart" class="haupt">START</button>
+  </div>
+  <label class="feld gross-zahl"><small>WIE LANGE? <i>MINUTEN</i></small><input id="eMin" type="text" inputmode="numeric" autocomplete="off" placeholder="20" maxlength="4"></label>
+  <div class="schnell" id="eSchnell"><button data-min="10">10</button><button data-min="15">15</button><button data-min="20">20</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button></div>
+  <label class="feld"><small>WANN?</small><input id="eTag" type="date"></label>
+  <div class="zwei">
+    <label class="feld"><small>STRECKE <i>KM</i></small><input id="eKm" type="text" inputmode="decimal" autocomplete="off" placeholder="–" maxlength="6"></label>
+    <label class="feld"><small>KALORIEN <i>KCAL</i></small><input id="eKcal" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="5"></label>
+    <label class="feld"><small>PULS <i>SCHNITT</i></small><input id="ePuls" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="3"></label>
+    <label class="feld"><small>STUFE <i>WIDERSTAND</i></small><input id="eStufe" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="2"></label>
+  </div>
+  <div class="titel" style="margin-top:12px">WIE WAR ES?</div>
+  <div class="gefuehl" id="eGefuehl"><button data-g="1">LEICHT</button><button data-g="2">GUT</button><button data-g="3">HART</button></div>
+  <div class="klein" style="margin:-4px 2px 14px">Nur „Wie lange“ muss sein. Den Rest kannst du von deiner Uhr abtippen oder frei lassen.</div>
+  <div class="fehler" id="eFehler" hidden></div>
+  <button class="gross" id="eSpeichern">SPEICHERN</button>
+  <div class="abstand"></div>
+  <button class="zweit rot" id="eLoeschen" hidden>TRAINING LÖSCHEN</button>
+</div></div>
+
+<!-- ================= Blatt: Einstellungen ================= -->
+<div class="blatt" id="blattEinst" hidden><div class="innen">
+  <div class="blatt-kopf"><h2>EINSTELLUNGEN</h2><button class="rund" id="sZu" aria-label="Schließen">✕</button></div>
+  <div class="titel" style="margin-top:4px">DEIN WOCHENZIEL</div>
+  <div class="karte">
+    <div class="zielwahl"><button class="rund" id="sMinus" aria-label="Weniger">−</button><b><span id="sZiel">60</span> <small>Minuten pro Woche</small></b><button class="rund" id="sPlus" aria-label="Mehr">+</button></div>
+    <div class="klein">Such dir ein Ziel, das du gut schaffst. Ruhetage gehören dazu.</div>
+  </div>
+  <div class="titel">SICHERUNG</div>
+  <div class="karte">
+    <div class="klein" style="margin:0 0 12px">Deine Trainings liegen nur auf diesem Gerät. Mit einer Sicherung kannst du sie aufheben oder auf ein anderes Gerät holen.</div>
+    <label class="feld"><small>SICHERUNG <i>TEXT</i></small><textarea id="sText" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Hier steht nach dem Tippen auf „Sicherung zeigen“ dein Text. Zum Zurückholen: alten Text hier einfügen."></textarea></label>
+    <button class="zweit" id="sZeigen">SICHERUNG ZEIGEN UND KOPIEREN</button>
+    <div class="abstand"></div>
+    <button class="zweit" id="sEinlesen">SICHERUNG AUS DEM FELD EINLESEN</button>
+  </div>
+  <div class="titel">ALLES LÖSCHEN</div>
+  <button class="zweit rot" id="sLoeschen">ALLE TRAININGS LÖSCHEN</button>
+  <div class="fuss">VORIX FIT <span id="sVersion"></span> · by VORIX<br>Die App schickt nichts ins Internet.<br>Die Bewertung vergleicht dich nur mit dir selbst.</div>
+</div></div>
+
+<div class="hinweis" id="hinweis" hidden></div>
+<noscript><div style="padding:30px;text-align:center">VORIX FIT braucht JavaScript.</div></noscript>
+
+<script>
+(function () {
+'use strict';
+
+const VERSION = '1.0';
+const SCHLUESSEL = 'vorixFit';             // Speicher im Browser (nie ein anderer Vorix-Schlüssel)
+const SCHLUESSEL_UHR = 'vorixFitUhr';      // die Stoppuhr merkt sich, wann sie gestartet wurde
+const SCHLUESSEL_KAPUTT = 'vorixFitKaputt';// Kopie, falls der Speicher einmal nicht lesbar ist
+const param = new URLSearchParams(location.search);
+const DEMO = param.has('demo');            // Beispiel-Zahlen, nichts wird gespeichert
+const TEST = param.has('selbsttest');      // prüft das Rechnen, fasst den echten Speicher nicht an
+const $ = id => document.getElementById(id);
+
+const TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const TAGE_LANG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const MONATE = ['JANUAR', 'FEBRUAR', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUGUST', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DEZEMBER'];
+const GEFUEHL = ['', 'leicht', 'gut', 'hart'];
+const UMFANG = 2 * Math.PI * 92;
+const ZIEL_MIN = 10, ZIEL_MAX = 1000, MIN_MAX = 600;
+
+/* ================= Datum (immer Ortszeit, mittags, damit die Zeitumstellung nichts verschiebt) ================= */
+function zwei(n) { return String(n).padStart(2, '0'); }
+function iso(d) { return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()); }
+function vonIso(s) { const t = s.split('-').map(Number); return new Date(t[0], t[1] - 1, t[2], 12); }
+function plusTage(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12); }
+function montag(d) { return plusTage(d, -((d.getDay() + 6) % 7)); }
+function wochentag(d) { return (d.getDay() + 6) % 7; }                    // 0 = Montag … 6 = Sonntag
+function tageZwischen(a, b) { return Math.round((b - a) / 86400000); }
+function heute() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); }
+function kw(d) {                                                          // Kalenderwoche nach ISO 8601
+  const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const tag = x.getUTCDay() || 7;
+  x.setUTCDate(x.getUTCDate() + 4 - tag);
+  const start = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
+  return Math.ceil(((x - start) / 86400000 + 1) / 7);
+}
+function kurzDatum(d) { return zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '.'; }
+function tagName(s, h) {
+  const d = vonIso(s), ab = tageZwischen(d, h);
+  if (ab === 0) return 'Heute';
+  if (ab === 1) return 'Gestern';
+  return TAGE[wochentag(d)] + ', ' + kurzDatum(d) + (d.getFullYear() !== h.getFullYear() ? d.getFullYear() : '');
+}
+
+/* ================= Zahlen als Text ================= */
+function komma(x, stellen) { return x.toFixed(stellen).replace('.', ','); }
+function schnittText(x) { const r = Math.round(x); return x >= 100 || Math.abs(x - r) < 0.05 ? String(r) : komma(x, 1); }
+function dauerText(min) { const h = Math.floor(min / 60), m = Math.round(min - h * 60); return h ? h + ' Std ' + m + ' Min' : m + ' Min'; }
+function zeitZelle(min) { const h = Math.floor(min / 60), m = Math.round(min - h * 60); return h ? zelle('ZEIT', h + ':' + zwei(m), 'Std') : zelle('ZEIT', m, 'Min'); }
+function sterneHtml(n) { return '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
+
+/* ================= Rechnen (ohne Bildschirm, damit der Selbsttest es prüfen kann) ================= */
+function zahl(x) { return typeof x === 'number' && isFinite(x) ? x : 0; }
+function tempo(t) { return t && t.km && t.min >= 5 ? t.km / (t.min / 60) : null; }   // km pro Stunde
+
+function wocheDaten(trainings, mo) {
+  const start = iso(mo), ende = iso(plusTage(mo, 6));
+  const tage = [0, 0, 0, 0, 0, 0, 0];
+  let min = 0, anzahl = 0, km = 0, kmMin = 0, kcal = 0, pulsMal = 0, pulsMin = 0;
+  for (const t of trainings) {
+    if (t.tag < start || t.tag > ende) continue;
+    tage[tageZwischen(mo, vonIso(t.tag))] += t.min;
+    min += t.min; anzahl++; kcal += zahl(t.kcal);
+    if (t.km) { km += t.km; kmMin += t.min; }
+    if (t.puls) { pulsMal += t.puls * t.min; pulsMin += t.min; }
+  }
+  return { min: min, anzahl: anzahl, km: km, kmMin: kmMin, kcal: kcal, puls: pulsMin ? pulsMal / pulsMin : null,
+           tempo: kmMin ? km / (kmMin / 60) : null, tage: tage, aktiv: tage.filter(function (x) { return x > 0; }).length };
+}
+
+function wochenListe(trainings, h, n) {                                   // die letzten n Wochen, die älteste zuerst
+  const aus = []; let mo = montag(h);
+  for (let i = 0; i < n; i++) { const w = wocheDaten(trainings, mo); w.mo = mo; aus.unshift(w); mo = plusTage(mo, -7); }
+  return aus;
+}
+
+/* Wochen hintereinander mit erreichtem Ziel. Die laufende Woche zählt, sobald das Ziel geschafft ist.
+   Ist sie noch offen, bricht sie die Serie nicht ab. */
+function wochenSerie(trainings, ziel, h) {
+  let mo = montag(h), n = wocheDaten(trainings, mo).min >= ziel ? 1 : 0;
+  for (let i = 0; i < 600; i++) { mo = plusTage(mo, -7); if (wocheDaten(trainings, mo).min >= ziel) n++; else break; }
+  return n;
+}
+function laengsteWochenSerie(trainings, ziel) {
+  if (!trainings.length) return 0;
+  let erste = trainings[0].tag, letzte = trainings[0].tag;
+  for (const t of trainings) { if (t.tag < erste) erste = t.tag; if (t.tag > letzte) letzte = t.tag; }
+  const ende = iso(montag(vonIso(letzte)));
+  let mo = montag(vonIso(erste)), lauf = 0, best = 0;
+  for (let i = 0; i < 600 && iso(mo) <= ende; i++) {
+    if (wocheDaten(trainings, mo).min >= ziel) { lauf++; if (lauf > best) best = lauf; } else lauf = 0;
+    mo = plusTage(mo, 7);
+  }
+  return best;
+}
+
+/* Vergleicht die letzten 4 fertigen Wochen mit den 4 Wochen davor (Minuten pro Woche). */
+function trend(trainings, h) {
+  const w = wochenListe(trainings, plusTage(montag(h), -1), 8);
+  let alt = 0, neu = 0;
+  for (let i = 0; i < 4; i++) { alt += w[i].min; neu += w[i + 4].min; }
+  alt /= 4; neu /= 4;
+  if (!alt && !neu) return { art: 'leer' };
+  if (!alt) return { art: 'neu', neu: neu };
+  const prozent = Math.round((neu - alt) / alt * 100);
+  return { art: prozent >= 5 ? 'hoch' : prozent <= -5 ? 'runter' : 'gleich', prozent: prozent, alt: alt, neu: neu };
+}
+
+function rekorde(trainings) {
+  const r = { laengstes: null, weitestes: null, schnellstes: null, besteWoche: null };
+  const proWoche = {};
+  for (const t of trainings) {
+    if (!r.laengstes || t.min > r.laengstes.min) r.laengstes = t;
+    if (t.km && (!r.weitestes || t.km > r.weitestes.km)) r.weitestes = t;
+    const v = tempo(t); if (v && (!r.schnellstes || v > tempo(r.schnellstes))) r.schnellstes = t;
+    const k = iso(montag(vonIso(t.tag))); proWoche[k] = (proWoche[k] || 0) + t.min;
+  }
+  for (const k of Object.keys(proWoche).sort()) if (!r.besteWoche || proWoche[k] > r.besteWoche.min) r.besteWoche = { mo: k, min: proWoche[k] };
+  return r;
+}
+
+/* Bewertung: vergleicht ein Training nur mit deinen Trainings davor, nicht mit anderen Leuten. */
+function bewerten(t, trainings) {
+  const davor = trainings.filter(function (x) { return x.id !== t.id && (x.tag < t.tag || (x.tag === t.tag && x.id < t.id)); });
+  if (!davor.length) return { sterne: 3, text: 'Dein erstes Training in der App. Guter Anfang!' };
+  let summe = 0, max = 0;
+  for (const x of davor) { summe += x.min; if (x.min > max) max = x.min; }
+  const schnitt = summe / davor.length, v = t.min / schnitt, s = schnittText(schnitt) + ' Min';
+  if (t.min > max) return { sterne: 5, text: 'Neuer Rekord: dein längstes Training bis dahin!' };
+  if (v >= 1.15) return { sterne: 5, text: 'Deutlich länger als dein Durchschnitt (' + s + ').' };
+  if (v >= 0.95) return { sterne: 4, text: 'So lang wie dein Durchschnitt (' + s + ') oder etwas mehr.' };
+  if (v >= 0.7) return { sterne: 3, text: 'Etwas kürzer als dein Durchschnitt (' + s + ').' };
+  return { sterne: 2, text: 'Ein kurzes Training. Auch das zählt.' };
+}
+function sterneWoche(min, ziel) { const p = min / ziel; return p >= 1 ? 5 : p >= 0.8 ? 4 : p >= 0.6 ? 3 : p >= 0.3 ? 2 : p > 0 ? 1 : 0; }
+
+/* ================= Speicher ================= */
+function leer() { return { v: 1, ziel: 60, trainings: [] }; }
+function wahl(x, von, bis, ganz) {                                        // freiwillige Zahl: leer oder unsinnig wird zu „nichts“
+  if (x === null || x === undefined || x === '') return null;
+  const z = Number(x);
+  if (!isFinite(z) || z < von || z > bis) return null;
+  return ganz ? Math.round(z) : Math.round(z * 100) / 100;
+}
+function trainingPruefen(t) {
+  if (!t || typeof t !== 'object') return null;
+  if (typeof t.tag !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.tag) || iso(vonIso(t.tag)) !== t.tag) return null;
+  const min = Math.round(Number(t.min));
+  if (!(min >= 1 && min <= MIN_MAX)) return null;
+  return { id: 0, tag: t.tag, min: min, km: wahl(t.km, 0.01, 200, false), kcal: wahl(t.kcal, 1, 9999, true),
+           puls: wahl(t.puls, 40, 230, true), stufe: wahl(t.stufe, 1, 99, true), gefuehl: wahl(t.gefuehl, 1, 3, true) };
+}
+function pruefen(roh) {                                                   // gibt saubere Daten zurück oder null
+  if (!roh || typeof roh !== 'object' || !Array.isArray(roh.trainings)) return null;
+  const aus = leer(); let verworfen = 0, id = 0;
+  const z = Math.round(Number(roh.ziel));
+  if (z >= ZIEL_MIN && z <= ZIEL_MAX) aus.ziel = z;
+  for (const t of roh.trainings.slice(0, 5000)) {
+    const gut = trainingPruefen(t);
+    if (gut) { gut.id = ++id; aus.trainings.push(gut); } else verworfen++;
+  }
+  return { daten: aus, verworfen: verworfen };
+}
+function laden() {
+  if (DEMO) return demoDaten(heute());
+  if (TEST) return leer();
+  let text = null;
+  try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { return leer(); }
+  if (!text) return leer();
+  let p = null;
+  try { p = pruefen(JSON.parse(text)); } catch (e) { p = null; }
+  if (p) return p.daten;
+  try { localStorage.setItem(SCHLUESSEL_KAPUTT, text); } catch (e) { /* dann eben nicht */ }
+  return leer();
+}
+function speichern() {
+  if (DEMO || TEST) return true;
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); return true; }
+  catch (e) { hinweis('Speichern ging nicht. Ist der Speicher voll oder gesperrt?'); return false; }
+}
+function neueId() { let m = 0; for (const t of daten.trainings) if (t.id > m) m = t.id; return m + 1; }
+function sortiert() { return daten.trainings.slice().sort(function (a, b) { return a.tag < b.tag ? 1 : a.tag > b.tag ? -1 : b.id - a.id; }); }
+
+/* Beispiel-Zahlen für ?demo: zehn Wochen, die langsam mehr werden. Immer gleich, kein echter Zufall. */
+function demoDaten(h) {
+  const d = leer(); d.ziel = 70;
+  let saat = 7, id = 0;
+  const z = function () { saat = (saat * 1103515245 + 12345) % 2147483648; return saat / 2147483648; };
+  const start = plusTage(montag(h), -63);
+  for (let w = 0; w < 10; w++) {
+    for (const tagNr of [1, 3, 5, 6]) {
+      if (tagNr === 6 && z() < 0.6) continue;
+      if (z() < 0.12) continue;
+      const tag = plusTage(start, w * 7 + tagNr);
+      if (tag > h) continue;
+      const min = Math.round(13 + w * 1.5 + z() * 8);
+      d.trainings.push({ id: ++id, tag: iso(tag), min: min, km: Math.round(min * (0.135 + w * 0.003 + z() * 0.02) * 10) / 10,
+        kcal: Math.round(min * (7 + z() * 2)), puls: Math.round(128 + z() * 20), stufe: Math.min(9, 3 + Math.floor(w / 2)), gefuehl: 1 + Math.floor(z() * 3) });
+    }
+  }
+  return d;
+}
+
+/* ================= Bildschirm ================= */
+let daten = laden();
+let aktuelleSeite = 'Heute', wocheVersatz = 0, metrik = 'min', bearbeite = null, gefuehl = null, hinweisZeit = 0;
+
+function chipsHtml(t) {
+  const c = [];
+  if (t.km) c.push(komma(t.km, Math.round(t.km * 100) % 10 ? 2 : 1) + ' km');
+  const v = tempo(t); if (v) c.push(komma(v, 1) + ' km/h');
+  if (t.kcal) c.push(t.kcal + ' kcal');
+  if (t.puls) c.push('Puls ' + t.puls);
+  if (t.stufe) c.push('Stufe ' + t.stufe);
+  if (t.gefuehl) c.push(GEFUEHL[t.gefuehl]);
+  return c.length ? '<div class="chips"><span>' + c.join('</span><span>') + '</span></div>' : '';
+}
+function trainingHtml(t, h, mitUrteil) {
+  let html = '<div class="oben"><span class="wann">' + tagName(t.tag, h) + '</span><span class="min">' + t.min + ' <small>Min</small></span></div>' + chipsHtml(t);
+  if (mitUrteil) { const b = bewerten(t, daten.trainings); html += '<div class="urteil"><span class="sterne">' + sterneHtml(b.sterne) + '</span><br>' + b.text + '</div>'; }
+  return html;
+}
+
+function zeichneHeute() {
+  const h = heute(), w = wocheDaten(daten.trainings, montag(h)), heuteIso = iso(h);
+  let heuteMin = 0; for (const t of daten.trainings) if (t.tag === heuteIso) heuteMin += t.min;
+  $('ringFort').style.strokeDashoffset = String(UMFANG * (1 - Math.min(1, w.min / daten.ziel)));
+  $('hWoche').textContent = w.min;
+  $('hZiel').textContent = daten.ziel;
+  const rest = $('hRest');
+  if (w.min >= daten.ziel) { rest.textContent = 'ZIEL GESCHAFFT ✓'; rest.className = 'geschafft'; }
+  else { rest.textContent = 'NOCH ' + (daten.ziel - w.min) + ' MIN'; rest.className = ''; }
+  $('hHeute').textContent = heuteMin;
+  $('hAnzahl').textContent = w.anzahl;
+  const serie = wochenSerie(daten.trainings, daten.ziel, h);
+  $('hSerie').textContent = serie;
+  $('hSerieText').textContent = serie === 1 ? 'Woche' : 'Wochen';
+  const l = sortiert()[0];
+  $('hLetztes').innerHTML = l ? '<div class="training">' + trainingHtml(l, h, true) + '</div>'
+    : '<div class="leer">Noch kein Training. Tipp nach dem Crosstrainer auf den blauen Knopf.</div>';
+  uhrZeigen();
+}
+
+function zeichneWoche() {
+  const h = heute(), mo = plusTage(montag(h), wocheVersatz * 7);
+  const w = wocheDaten(daten.trainings, mo), vor = wocheDaten(daten.trainings, plusTage(mo, -7));
+  $('wTitel').innerHTML = 'KW ' + kw(mo) + '<small>' + kurzDatum(mo) + ' bis ' + kurzDatum(plusTage(mo, 6)) + (wocheVersatz === 0 ? ' · diese Woche' : '') + '</small>';
+  $('wVor').disabled = wocheVersatz >= 0;
+  const max = Math.max.apply(null, w.tage.concat([10])), heuteIso = iso(h);
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const m = w.tage[i];
+    html += '<div class="spalte' + (iso(plusTage(mo, i)) === heuteIso ? ' heute' : '') + '"><em>' + (m || '') + '</em><i' + (m ? '' : ' class="null"') + ' style="height:' + Math.round(m / max * 120) + 'px"></i><b>' + TAGE[i] + '</b></div>';
+  }
+  $('wBalken').innerHTML = html;
+
+  const prozent = Math.round(w.min / daten.ziel * 100);
+  $('wZielText').textContent = w.min + ' von ' + daten.ziel + ' Min · ' + prozent + ' %';
+  $('wSterne').innerHTML = sterneHtml(sterneWoche(w.min, daten.ziel));
+  const balken = $('wZielBalken');
+  balken.style.width = Math.min(100, prozent) + '%';
+  balken.className = prozent >= 100 ? 'voll' : '';
+  let vergleich;
+  if (!w.min && !vor.min) vergleich = 'In dieser Woche steht noch kein Training.';
+  else if (!vor.min) vergleich = 'In der Woche davor war kein Training. Jetzt bist du dabei.';
+  else {
+    const p = Math.round((w.min - vor.min) / vor.min * 100);
+    vergleich = (p > 0 ? '↗ ' + p + ' % mehr' : p < 0 ? '↘ ' + (-p) + ' % weniger' : '→ Genauso viele') + ' Minuten als in der Woche davor (' + vor.min + ' Min).' + (wocheVersatz === 0 ? ' Die Woche läuft noch.' : '');
+  }
+  $('wVergleich').textContent = vergleich;
+
+  const tageBisher = wocheVersatz === 0 ? wochentag(h) + 1 : 7;
+  $('wRaster').innerHTML =
+    zelle('MINUTEN', w.min, '') + zelle('TRAININGS', w.anzahl, w.aktiv === 1 ? 'an 1 Tag' : 'an ' + w.aktiv + ' Tagen') +
+    zelle('MIN PRO TRAINING', w.anzahl ? schnittText(w.min / w.anzahl) : '–', w.anzahl ? 'im Schnitt' : '') + zelle('MIN PRO TAG', schnittText(w.min / tageBisher), 'im Schnitt') +
+    zelle('STRECKE', w.km ? komma(w.km, 1) : '–', w.km ? 'km' : '') + zelle('TEMPO', w.tempo ? komma(w.tempo, 1) : '–', w.tempo ? 'km/h' : '') +
+    zelle('KALORIEN', w.kcal || '–', w.kcal ? 'kcal' : '') + zelle('PULS', w.puls ? Math.round(w.puls) : '–', w.puls ? 'im Schnitt' : '');
+}
+function zelle(name, wert, einheit) { return '<div><small>' + name + '</small><b>' + wert + (einheit ? ' <small>' + einheit + '</small>' : '') + '</b></div>'; }
+
+const METRIK = {
+  min:    { name: 'Minuten pro Woche',          wert: function (w) { return w.min; },        text: function (x) { return String(Math.round(x)); } },
+  km:     { name: 'Kilometer pro Woche',        wert: function (w) { return w.km; },         text: function (x) { return komma(x, 1); } },
+  kcal:   { name: 'Kalorien pro Woche',         wert: function (w) { return w.kcal; },       text: function (x) { return String(Math.round(x)); } },
+  tempo:  { name: 'Tempo im Schnitt (km/h)',    wert: function (w) { return w.tempo || 0; }, text: function (x) { return komma(x, 1); } },
+  anzahl: { name: 'Trainings pro Woche',        wert: function (w) { return w.anzahl; },     text: function (x) { return String(x); } }
+};
+
+function zeichneAnalyse() {
+  const h = heute(), tr = daten.trainings, t = trend(tr, h), feld = $('aTrend');
+  let text, art = '';
+  if (!tr.length) text = 'Trag dein erstes Training ein. Dann siehst du hier, wie du dich steigerst.';
+  else if (t.art === 'leer') text = 'Noch zu wenig Wochen. Nach deiner ersten ganzen Woche steht hier, ob du dich steigerst.';
+  else if (t.art === 'neu') text = 'Guter Start: In den letzten 4 fertigen Wochen waren es im Schnitt ' + schnittText(t.neu) + ' Minuten pro Woche.';
+  else if (t.art === 'hoch') { text = '↗ Du steigerst dich: ' + t.prozent + ' % mehr Minuten als in den 4 Wochen davor.'; art = 'hoch'; }
+  else if (t.art === 'runter') { text = '↘ ' + (-t.prozent) + ' % weniger Minuten als in den 4 Wochen davor.'; art = 'runter'; }
+  else text = '→ Du bleibst dran: etwa so viele Minuten wie in den 4 Wochen davor.';
+  feld.textContent = text; feld.className = 'trend ' + art;
+
+  const m = METRIK[metrik], wochen = wochenListe(tr, h, 8), werte = wochen.map(m.wert);
+  let max = Math.max.apply(null, werte);
+  if (metrik === 'min') max = Math.max(max, daten.ziel);
+  if (!max) max = 1;
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    const x = werte[i];
+    html += '<div class="spalte' + (i === 7 ? ' heute' : '') + '"><em>' + (x ? m.text(x) : '') + '</em><i' + (x ? '' : ' class="null"') + ' style="height:' + Math.round(x / max * 120) + 'px"></i><b>' + kw(wochen[i].mo) + '</b></div>';
+  }
+  if (metrik === 'min') html += '<div class="ziellinie" style="bottom:' + (26 + Math.round(daten.ziel / max * 120)) + 'px"></div>';
+  $('aBalken').innerHTML = html;
+  $('aLegende').textContent = m.name + ', die letzten 8 Wochen. Unten steht die Kalenderwoche, ganz rechts ist diese Woche.' + (metrik === 'min' ? ' Die grüne Linie ist dein Ziel (' + daten.ziel + ' Min).' : '');
+  for (const b of $('aWahl').children) b.className = b.dataset.m === metrik ? 'an' : '';
+
+  // Durchschnitt seit dem ersten Training
+  let summe = 0, km = 0, kmMin = 0, kcal = 0, erste = null;
+  const proTag = [0, 0, 0, 0, 0, 0, 0];
+  for (const x of tr) {
+    summe += x.min; kcal += zahl(x.kcal); if (x.km) { km += x.km; kmMin += x.min; }
+    if (!erste || x.tag < erste) erste = x.tag;
+    proTag[wochentag(vonIso(x.tag))]++;
+  }
+  const wochenZahl = erste ? Math.max(1, Math.round(tageZwischen(montag(vonIso(erste)), montag(h)) / 7) + 1) : 1;
+  let liebling = -1; for (let i = 0; i < 7; i++) if (proTag[i] && (liebling < 0 || proTag[i] > proTag[liebling])) liebling = i;
+  const proWoche = schnittText(tr.length / wochenZahl);
+  $('aSchnitt').innerHTML = tr.length
+    ? zelle('MIN PRO WOCHE', schnittText(summe / wochenZahl), '') + zelle('MIN PRO TRAINING', schnittText(summe / tr.length), '') +
+      zelle('PRO WOCHE', proWoche, proWoche === '1' ? 'Training' : 'Trainings') + zelle('TEMPO', kmMin ? komma(km / (kmMin / 60), 1) : '–', kmMin ? 'km/h' : '') +
+      zelle('HÄUFIGSTER TAG', liebling < 0 ? '–' : TAGE_LANG[liebling], '') + zelle('SEIT', wochenZahl, wochenZahl === 1 ? 'Woche' : 'Wochen')
+    : '';
+  $('aSchnitt').hidden = !tr.length;
+
+  const r = rekorde(tr), serie = laengsteWochenSerie(tr, daten.ziel);
+  $('aRekorde').innerHTML = tr.length
+    ? reihe('Längstes Training', tagName(r.laengstes.tag, h), r.laengstes.min + ' Min') +
+      (r.weitestes ? reihe('Weiteste Strecke', tagName(r.weitestes.tag, h), komma(r.weitestes.km, 1) + ' km') : '') +
+      (r.schnellstes ? reihe('Schnellstes Tempo', tagName(r.schnellstes.tag, h), komma(tempo(r.schnellstes), 1) + ' km/h') : '') +
+      reihe('Beste Woche', 'KW ' + kw(vonIso(r.besteWoche.mo)) + ', ab ' + kurzDatum(vonIso(r.besteWoche.mo)), r.besteWoche.min + ' Min') +
+      reihe('Längste Serie', 'Wochen mit geschafftem Ziel', serie + (serie === 1 ? ' Woche' : ' Wochen'))
+    : '<div class="klein" style="margin:0">Noch keine Rekorde. Der erste kommt mit deinem ersten Training.</div>';
+
+  $('aGesamt').innerHTML = zelle('TRAININGS', tr.length, '') + zeitZelle(summe) + zelle('STRECKE', km ? komma(km, 1) : '–', km ? 'km' : '') + zelle('KALORIEN', kcal || '–', kcal ? 'kcal' : '');
+}
+function reihe(name, unten, wert) { return '<div class="reihe"><span>' + name + '<small>' + unten + '</small></span><b>' + wert + '</b></div>'; }
+
+function zeichneListe() {
+  const h = heute(), alle = sortiert();
+  if (!alle.length) { $('lListe').innerHTML = '<div class="leer">Hier stehen später alle deine Trainings. Tipp auf eins, um es zu ändern.</div>'; return; }
+  const summen = {};
+  for (const t of alle) { const k = t.tag.slice(0, 7); summen[k] = (summen[k] || 0) + t.min; }
+  let html = '', monat = '';
+  for (const t of alle) {
+    const k = t.tag.slice(0, 7);
+    if (k !== monat) { monat = k; html += '<div class="monat">' + MONATE[Number(k.slice(5)) - 1] + ' ' + k.slice(0, 4) + '<span>' + dauerText(summen[k]) + '</span></div>'; }
+    html += '<button class="training" data-id="' + t.id + '">' + trainingHtml(t, h, false) + '</button>';
+  }
+  $('lListe').innerHTML = html;
+}
+
+function alles() {
+  if (aktuelleSeite === 'Heute') zeichneHeute();
+  else if (aktuelleSeite === 'Woche') zeichneWoche();
+  else if (aktuelleSeite === 'Analyse') zeichneAnalyse();
+  else zeichneListe();
+}
+function seite(name) {
+  aktuelleSeite = name;
+  for (const s of ['Heute', 'Woche', 'Analyse', 'Liste']) $('seite' + s).hidden = s !== name;
+  for (const b of $('leiste').children) b.className = b.dataset.seite === name ? 'an' : '';
+  window.scrollTo(0, 0);
+  alles();
+}
+
+function hinweis(text) {
+  const feld = $('hinweis');
+  feld.textContent = text; feld.hidden = false;
+  clearTimeout(hinweisZeit);
+  hinweisZeit = setTimeout(function () { feld.hidden = true; }, 3200);
+}
+/* Knöpfe, die etwas löschen oder ersetzen: erst beim zweiten Tippen wird es gemacht. */
+function zweimal(knopf, tun, frage) {
+  const alt = knopf.textContent; let zeit = 0;
+  knopf.addEventListener('click', function () {
+    if (knopf.classList.contains('sicher')) { clearTimeout(zeit); knopf.classList.remove('sicher'); knopf.textContent = alt; tun(); return; }
+    knopf.classList.add('sicher'); knopf.textContent = frage || 'SICHER? NOCH MAL TIPPEN';
+    zeit = setTimeout(function () { knopf.classList.remove('sicher'); knopf.textContent = alt; }, 4000);
+  });
+}
+function blattAuf(id) { $(id).hidden = false; $(id).scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function blattZu() { $('blattEintrag').hidden = true; $('blattEinst').hidden = true; document.body.style.overflow = ''; }
+
+/* ================= Stoppuhr ================= */
+let uhr = { laeuft: false, start: 0, summe: 0 };
+function uhrLaden() {
+  if (DEMO || TEST) return;
+  try {
+    const u = JSON.parse(localStorage.getItem(SCHLUESSEL_UHR));
+    if (u && typeof u === 'object' && typeof u.summe === 'number' && u.summe >= 0 && typeof u.start === 'number' && u.start <= Date.now())
+      uhr = { laeuft: u.laeuft === true, start: u.start, summe: u.summe };
+  } catch (e) { /* keine Uhr gemerkt */ }
+}
+function uhrMerken() { if (DEMO || TEST) return; try { localStorage.setItem(SCHLUESSEL_UHR, JSON.stringify(uhr)); } catch (e) { /* egal */ } }
+function uhrMs() { return Math.min(MIN_MAX * 60000, uhr.summe + (uhr.laeuft ? Date.now() - uhr.start : 0)); }
+function uhrText() { const s = Math.floor(uhrMs() / 1000); return zwei(Math.floor(s / 60)) + ':' + zwei(s % 60); }
+function uhrZeigen() {
+  const ms = uhrMs(), text = uhrText();
+  $('uZeit').textContent = text;
+  $('uStart').textContent = uhr.laeuft ? 'PAUSE' : ms ? 'WEITER' : 'START';
+  $('uFertig').hidden = ms < 1000;
+  $('uNull').hidden = ms < 1000 || uhr.laeuft;
+  const neu = $('btnNeu');
+  if (ms >= 1000) { neu.textContent = '⏱ ' + text + (uhr.laeuft ? ' · STOPPUHR LÄUFT' : ' · PAUSE'); neu.classList.toggle('laeuft', uhr.laeuft); }
+  else { neu.textContent = '+ TRAINING EINTRAGEN'; neu.classList.remove('laeuft'); }
+}
+function uhrNull() { uhr = { laeuft: false, start: 0, summe: 0 }; uhrMerken(); uhrZeigen(); }
+
+/* ================= Eintragen ================= */
+function gefuehlSetzen(g) { gefuehl = g; for (const b of $('eGefuehl').children) b.className = Number(b.dataset.g) === g ? 'an' : ''; }
+function schnellZeigen() { const v = $('eMin').value.trim(); for (const b of $('eSchnell').children) b.className = b.dataset.min === v ? 'an' : ''; }
+function eintragAuf(id) {
+  const t = id ? daten.trainings.find(function (x) { return x.id === id; }) : null;
+  bearbeite = t ? t.id : null;
+  const h = iso(heute());
+  $('eTitel').textContent = t ? 'TRAINING ÄNDERN' : 'TRAINING EINTRAGEN';
+  $('uhrKasten').hidden = !!t;
+  $('eTag').max = h;
+  $('eTag').value = t ? t.tag : h;
+  $('eMin').value = t ? t.min : '';
+  $('eKm').value = t && t.km ? String(t.km).replace('.', ',') : '';
+  $('eKcal').value = t && t.kcal ? t.kcal : '';
+  $('ePuls').value = t && t.puls ? t.puls : '';
+  $('eStufe').value = t && t.stufe ? t.stufe : '';
+  gefuehlSetzen(t ? t.gefuehl : null);
+  schnellZeigen();
+  $('eLoeschen').hidden = !t;
+  $('eFehler').hidden = true;
+  blattAuf('blattEintrag');
+  uhrZeigen();
+}
+/* Liest ein Zahlenfeld. Leer = null, Unsinn = NaN. Ein Komma ist erlaubt. */
+function feldZahl(id) {
+  const roh = $(id).value.trim().replace(',', '.');
+  if (roh === '') return null;
+  return /^\d+(\.\d+)?$/.test(roh) ? Number(roh) : NaN;
+}
+function eintragLesen() {
+  const tag = $('eTag').value, min = feldZahl('eMin'), km = feldZahl('eKm'), kcal = feldZahl('eKcal'), puls = feldZahl('ePuls'), stufe = feldZahl('eStufe');
+  if (min === null) return 'Wie lange warst du auf dem Crosstrainer? Trag die Minuten ein.';
+  if (!(min >= 1 && min <= MIN_MAX)) return 'Die Minuten müssen zwischen 1 und ' + MIN_MAX + ' liegen.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tag) || iso(vonIso(tag)) !== tag) return 'Bitte wähl den Tag aus.';
+  if (tag > iso(heute())) return 'Der Tag liegt in der Zukunft. Trag das Training ein, wenn es fertig ist.';
+  if (km !== null && !(km > 0 && km <= 200)) return 'Die Strecke stimmt nicht. Schreib zum Beispiel 3,5.';
+  if (kcal !== null && !(kcal >= 1 && kcal <= 9999)) return 'Die Kalorien stimmen nicht.';
+  if (puls !== null && !(puls >= 40 && puls <= 230)) return 'Der Puls muss zwischen 40 und 230 liegen.';
+  if (stufe !== null && !(stufe >= 1 && stufe <= 99)) return 'Die Stufe muss zwischen 1 und 99 liegen.';
+  return { tag: tag, min: Math.round(min), km: km === null ? null : Math.round(km * 100) / 100, kcal: kcal === null ? null : Math.round(kcal),
+           puls: puls === null ? null : Math.round(puls), stufe: stufe === null ? null : Math.round(stufe), gefuehl: gefuehl };
+}
+function eintragSpeichern() {
+  const e = eintragLesen();
+  if (typeof e === 'string') { $('eFehler').textContent = e; $('eFehler').hidden = false; return; }
+  const alt = bearbeite ? daten.trainings.find(function (x) { return x.id === bearbeite; }) : null;
+  if (alt) Object.assign(alt, e);
+  else { e.id = neueId(); daten.trainings.push(e); }
+  if (!speichern()) return;
+  const neu = !alt;
+  blattZu();
+  if (neu) seite('Heute'); else alles();
+  hinweis(neu ? 'Gespeichert ✓ ' + e.min + ' Minuten' : 'Geändert ✓');
+}
+
+/* ================= Einstellungen ================= */
+function einstAuf() { $('sZiel').textContent = daten.ziel; $('sText').value = ''; $('sVersion').textContent = VERSION; blattAuf('blattEinst'); }
+function zielAendern(um) {
+  daten.ziel = Math.max(ZIEL_MIN, Math.min(ZIEL_MAX, daten.ziel + um));
+  $('sZiel').textContent = daten.ziel;
+  speichern();
+}
+function sicherungZeigen() {
+  const feld = $('sText');
+  feld.value = JSON.stringify({ app: 'VORIX FIT', v: 1, ziel: daten.ziel, trainings: daten.trainings.map(function (t) { return { tag: t.tag, min: t.min, km: t.km, kcal: t.kcal, puls: t.puls, stufe: t.stufe, gefuehl: t.gefuehl }; }) });
+  feld.focus(); feld.select();
+  const fertig = function () { hinweis('Sicherung kopiert. Füg sie zum Beispiel in deine Notizen ein.'); };
+  const vonHand = function () { hinweis('Die Sicherung steht im Feld. Markier sie und tipp auf Kopieren.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(feld.value).then(fertig, vonHand); else vonHand();
+}
+function sicherungEinlesen() {
+  let p = null;
+  try { p = pruefen(JSON.parse($('sText').value)); } catch (e) { p = null; }
+  if (!p) { hinweis('Das ist keine Sicherung von VORIX FIT. Füg den ganzen Text ein.'); return; }
+  daten = p.daten;
+  if (!speichern()) return;
+  blattZu(); seite('Heute');
+  const n = p.daten.trainings.length;
+  hinweis((n === 1 ? '1 Training' : n + ' Trainings') + ' eingelesen' + (p.verworfen ? ', ' + p.verworfen + ' waren kaputt' : '') + ' ✓');
+}
+
+/* ================= Knöpfe ================= */
+$('leiste').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) seite(b.dataset.seite); });
+$('btnNeu').addEventListener('click', function () { eintragAuf(null); });
+$('btnEinst').addEventListener('click', einstAuf);
+$('eZu').addEventListener('click', blattZu);
+$('sZu').addEventListener('click', function () { blattZu(); alles(); });
+$('eSpeichern').addEventListener('click', eintragSpeichern);
+$('eSchnell').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { $('eMin').value = b.dataset.min; schnellZeigen(); } });
+$('eMin').addEventListener('input', schnellZeigen);
+$('eGefuehl').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { const g = Number(b.dataset.g); gefuehlSetzen(gefuehl === g ? null : g); } });
+$('lListe').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) eintragAuf(Number(b.dataset.id)); });
+$('wZurueck').addEventListener('click', function () { wocheVersatz--; zeichneWoche(); });
+$('wVor').addEventListener('click', function () { if (wocheVersatz < 0) { wocheVersatz++; zeichneWoche(); } });
+$('aWahl').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { metrik = b.dataset.m; zeichneAnalyse(); } });
+$('sMinus').addEventListener('click', function () { zielAendern(-10); });
+$('sPlus').addEventListener('click', function () { zielAendern(10); });
+$('sZeigen').addEventListener('click', sicherungZeigen);
+zweimal($('sEinlesen'), sicherungEinlesen);
+zweimal($('eLoeschen'), function () {
+  daten.trainings = daten.trainings.filter(function (x) { return x.id !== bearbeite; });
+  if (!speichern()) return;
+  blattZu(); alles(); hinweis('Training gelöscht');
+});
+zweimal($('sLoeschen'), function () {
+  const alt = JSON.stringify({ app: 'VORIX FIT', v: 1, ziel: daten.ziel, trainings: daten.trainings });
+  const zahlAlt = daten.trainings.length;
+  daten.trainings = [];
+  if (!speichern()) return;
+  $('sText').value = zahlAlt ? alt : '';
+  hinweis(zahlAlt ? 'Alles gelöscht. Im Feld Sicherung steht noch der alte Stand, falls es ein Versehen war.' : 'Es gab nichts zu löschen.');
+});
+$('uStart').addEventListener('click', function () {
+  if (uhr.laeuft) { uhr.summe = uhrMs(); uhr.laeuft = false; }
+  else { uhr.start = Date.now(); uhr.laeuft = true; }
+  uhrMerken(); uhrZeigen();
+});
+$('uFertig').addEventListener('click', function () {
+  $('eMin').value = Math.max(1, Math.round(uhrMs() / 60000));
+  schnellZeigen(); uhrNull();
+  hinweis('Zeit übernommen. Jetzt noch speichern.');
+});
+zweimal($('uNull'), uhrNull, 'SICHER?');
+document.addEventListener('visibilitychange', function () { if (!document.hidden) alles(); });   // nach Mitternacht stimmt „Heute“ wieder
+setInterval(function () { if (uhr.laeuft) uhrZeigen(); }, 500);
+
+/* ================= Start ================= */
+$('demoHinweis').hidden = !DEMO;
+uhrLaden();
+seite('Heute');
+if (TEST) selbsttest();
+
+/* ================= Selbsttest: index.html?selbsttest ================= */
+function selbsttest() {
+  const zeilen = []; let gut = 0, alle = 0;
+  const p = function (name, ok) { alle++; if (ok) gut++; zeilen.push((ok ? '✓ ' : '✗ ') + name); };
+  const T = function (tag, min, mehr) { return Object.assign({ id: 0, tag: tag, min: min, km: null, kcal: null, puls: null, stufe: null, gefuehl: null }, mehr || {}); };
+  const nr = function (liste) { liste.forEach(function (t, i) { t.id = i + 1; }); return liste; };
+  const d = vonIso;
+
+  p('Datum hin und zurück', iso(d('2026-12-29')) === '2026-12-29' && iso(d('2028-02-29')) === '2028-02-29');
+  p('Montag der Woche', iso(montag(d('2026-12-29'))) === '2026-12-28' && iso(montag(d('2027-01-03'))) === '2026-12-28' && iso(montag(d('2026-12-28'))) === '2026-12-28');
+  p('Kalenderwoche', kw(d('2026-12-29')) === 53 && kw(d('2027-01-04')) === 1 && kw(d('2026-01-01')) === 1 && kw(d('2025-12-29')) === 1 && kw(d('2026-06-15')) === 25);
+  p('Tage über die Zeitumstellung', tageZwischen(d('2027-03-22'), d('2027-03-28')) === 6 && tageZwischen(d('2027-10-25'), d('2027-10-31')) === 6 && iso(plusTage(d('2027-03-27'), 2)) === '2027-03-29');
+
+  const a = nr([T('2026-12-28', 20, { km: 3, kcal: 150, puls: 130 }), T('2026-12-28', 10), T('2026-12-30', 30, { km: 5, puls: 150 }), T('2027-01-03', 15), T('2026-12-27', 99), T('2027-01-04', 77)]);
+  const w = wocheDaten(a, d('2026-12-28'));
+  p('Woche: Minuten und Anzahl', w.min === 75 && w.anzahl === 4 && w.aktiv === 3);
+  p('Woche: richtige Tage', w.tage.join(',') === '30,0,30,0,0,0,15');
+  p('Woche: Strecke, Kalorien, Puls, Tempo', w.km === 8 && w.kcal === 150 && Math.abs(w.puls - 142) < 0.001 && Math.abs(w.tempo - 9.6) < 0.001);
+  p('Woche über die Zeitumstellung', wocheDaten([T('2027-03-28', 12)], d('2027-03-22')).tage[6] === 12 && wocheDaten([T('2027-10-31', 12)], d('2027-10-25')).tage[6] === 12);
+  p('Leere Woche', wocheDaten([], d('2026-12-28')).min === 0 && wocheDaten([], d('2026-12-28')).puls === null);
+
+  const s = nr([T('2026-12-08', 60), T('2026-12-15', 30), T('2026-12-17', 30), T('2026-12-22', 70), T('2026-12-29', 20)]);
+  p('Serie: offene Woche bricht nicht ab', wochenSerie(s, 60, d('2026-12-29')) === 3);
+  p('Serie: geschaffte Woche zählt mit', wochenSerie(s.concat([T('2026-12-30', 40)]), 60, d('2026-12-30')) === 4);
+  p('Serie: Lücke bricht ab', wochenSerie(nr([T('2026-12-08', 60), T('2026-12-22', 60)]), 60, d('2026-12-29')) === 1);
+  p('Serie: nichts', wochenSerie([], 60, d('2026-12-29')) === 0);
+  p('Längste Serie', laengsteWochenSerie(s, 60) === 3 && laengsteWochenSerie(nr([T('2026-11-03', 60), T('2026-11-10', 60), T('2026-12-01', 60)]), 60) === 2 && laengsteWochenSerie([], 60) === 0);
+
+  const woche = function (mo, min) { return T(iso(plusTage(d('2026-12-28'), -7 * mo)), min); };   // mo = Wochen vor der laufenden Woche
+  p('Trend: steigt', trend(nr([woche(8, 40), woche(7, 40), woche(6, 40), woche(5, 40), woche(4, 60), woche(3, 60), woche(2, 60), woche(1, 60)]), d('2026-12-29')).prozent === 50);
+  p('Trend: fällt', trend(nr([woche(8, 60), woche(5, 60), woche(1, 60)]), d('2026-12-29')).art === 'runter');
+  p('Trend: gleich', trend(nr([woche(7, 50), woche(2, 51)]), d('2026-12-29')).art === 'gleich');
+  p('Trend: neu und leer', trend(nr([woche(1, 30)]), d('2026-12-29')).art === 'neu' && trend(nr([woche(0, 30)]), d('2026-12-29')).art === 'leer' && trend([], d('2026-12-29')).art === 'leer');
+
+  p('Tempo', Math.abs(tempo(T('2026-12-29', 20, { km: 3 })) - 9) < 0.001 && tempo(T('2026-12-29', 20)) === null && tempo(T('2026-12-29', 3, { km: 1 })) === null);
+  const r = rekorde(a);
+  p('Rekorde', r.laengstes.min === 99 && r.weitestes.km === 5 && r.schnellstes.km === 5 && r.besteWoche.min === 99 && r.besteWoche.mo === '2026-12-21');
+  p('Rekorde ohne Trainings', rekorde([]).laengstes === null && rekorde([]).besteWoche === null);
+
+  const b = nr([T('2026-12-01', 20), T('2026-12-03', 20), T('2026-12-05', 20)]);
+  p('Bewertung: erstes Training', bewerten(b[0], b).sterne === 3);
+  p('Bewertung: Rekord', bewerten(T('2026-12-10', 21, { id: 9 }), b).sterne === 5);
+  p('Bewertung: wie der Schnitt', bewerten(T('2026-12-10', 20, { id: 9 }), b).sterne === 4);
+  p('Bewertung: kürzer und kurz', bewerten(T('2026-12-10', 15, { id: 9 }), b).sterne === 3 && bewerten(T('2026-12-10', 10, { id: 9 }), b).sterne === 2);
+  p('Bewertung: zählt nur Trainings davor', bewerten(b[1], b.concat([T('2026-12-20', 90, { id: 8 })])).sterne === 4);
+  p('Sterne der Woche', [0, 10, 18, 36, 48, 60, 90].map(function (m) { return sterneWoche(m, 60); }).join('') === '0123455');
+
+  const g = pruefen({ ziel: 90, trainings: [{ tag: '2026-12-29', min: 20, km: '3.456', kcal: 150.4, puls: 300, stufe: 5, gefuehl: 2 }, { tag: '2026-02-31', min: 20 }, { tag: '2026-12-29', min: 0 }, { tag: 'x', min: 5 }, null, { tag: '2026-12-28', min: '12' }] });
+  p('Prüfen: gute Einträge bleiben', g.daten.trainings.length === 2 && g.verworfen === 4 && g.daten.ziel === 90);
+  p('Prüfen: Werte werden sauber', g.daten.trainings[0].km === 3.46 && g.daten.trainings[0].kcal === 150 && g.daten.trainings[0].puls === null && g.daten.trainings[1].min === 12 && g.daten.trainings[1].id === 2);
+  p('Prüfen: Unsinn wird abgelehnt', pruefen(null) === null && pruefen({}) === null && pruefen({ trainings: 'x' }) === null && pruefen([1, 2]) === null);
+  p('Prüfen: falsches Ziel wird 60', pruefen({ ziel: 5, trainings: [] }).daten.ziel === 60 && pruefen({ ziel: 'abc', trainings: [] }).daten.ziel === 60);
+
+  p('Texte', dauerText(85) === '1 Std 25 Min' && dauerText(45) === '45 Min' && dauerText(120) === '2 Std 0 Min' && komma(2.5, 1) === '2,5' && schnittText(123.4) === '123' && schnittText(22.5) === '22,5');
+  p('Tag-Namen', tagName('2026-12-29', d('2026-12-29')) === 'Heute' && tagName('2026-12-28', d('2026-12-29')) === 'Gestern' && tagName('2026-12-24', d('2026-12-29')) === 'Do, 24.12.' && tagName('2026-12-24', d('2027-01-02')) === 'Do, 24.12.2026');
+  const demo = demoDaten(d('2026-12-29'));
+  p('Beispiel-Zahlen sind gültig', demo.trainings.length > 15 && pruefen(demo).verworfen === 0 && demo.trainings.every(function (t) { return t.tag <= '2026-12-29'; }));
+  p('Echter Speicher wird im Test nicht angefasst', daten.trainings.length === 0 && speichern() === true);
+
+  const feld = $('selbsttest');
+  feld.hidden = false; feld.dataset.gut = String(gut === alle);
+  feld.textContent = 'SELBSTTEST ' + gut + ' von ' + alle + ' in Ordnung\n' + zeilen.join('\n');
+}
+})();
+</script>
+</body>
+</html>
