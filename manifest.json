@@ -1,7 +1,7 @@
 {
   "name": "Vorix Fit",
   "short_name": "Vorix Fit",
-  "description": "Das Crosstrainer-Tagebuch von VORIX: Training eintragen und sehen, wie du dich steigerst.",
+  "description": "Das Trainings-Tagebuch von VORIX: Training eintragen und sehen, wie du dich steigerst.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
