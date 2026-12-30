@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <!-- ==========================================================
-     VORIX FIT – das Crosstrainer-Tagebuch im Vorix-Design
+     VORIX FIT – das Trainings-Tagebuch im Vorix-Design
      © 2026 Ibralox37 / VORIX – WE CREATE GAMES
 
-     Gebaut am 29.12.2026. Nach dem Training eintragen: wie lange,
-     wie weit, Kalorien, Puls, Stufe. Die App zeigt die Woche, den
-     Durchschnitt, Rekorde und ob man sich steigert.
+     Gebaut am 29.12.2026. Nach dem Training eintragen: welche Sportart,
+     wie lange, wie weit, Kalorien, Puls, Stufe. Die App zeigt die Woche,
+     den Durchschnitt, Rekorde und ob man sich steigert.
+     Seit Version 1.1 (30.12.2026): Crosstrainer, Joggen, Laufband,
+     Gehen, Heimtrainer, Rudergerät, Seilspringen (Liste SPORT unten).
 
      Alles bleibt auf dem Gerät (Speicher im Browser: vorixFit).
      Die App schickt nichts ins Internet und lädt nichts von fremden
@@ -21,8 +23,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<title>VORIX FIT – Crosstrainer-Tagebuch</title>
-<meta name="description" content="VORIX FIT: das kostenlose Crosstrainer-Tagebuch. Training eintragen und sehen, wie die Woche läuft, wie der Durchschnitt ist und ob man sich steigert. Alles bleibt auf dem eigenen Gerät.">
+<title>VORIX FIT – Trainings-Tagebuch</title>
+<meta name="description" content="VORIX FIT: das kostenlose Trainings-Tagebuch für Crosstrainer, Joggen, Laufband und mehr. Training eintragen und sehen, wie die Woche läuft, wie der Durchschnitt ist und ob man sich steigert. Alles bleibt auf dem eigenen Gerät.">
 <link rel="canonical" href="https://ibralox37.github.io/vorix-fit/">
 <link rel="icon" type="image/svg+xml" href="symbol.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,7 +36,7 @@
 <meta name="apple-mobile-web-app-title" content="Vorix Fit">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:site_name" content="VORIX – WE CREATE GAMES">
-<meta property="og:title" content="VORIX FIT – Crosstrainer-Tagebuch">
+<meta property="og:title" content="VORIX FIT – Trainings-Tagebuch">
 <meta property="og:description" content="Training eintragen und sehen, wie du dich steigerst. Kostenlos, alles bleibt auf deinem Gerät.">
 <meta property="og:image" content="https://ibralox37.github.io/vorix-fit/icon-512.png">
 <meta property="og:url" content="https://ibralox37.github.io/vorix-fit/">
@@ -123,6 +125,15 @@ button.training:active { border-color: var(--blau); }
 .sterne { color: var(--gelb); letter-spacing: .1em; white-space: nowrap; }
 .sterne i { font-style: normal; color: rgba(255,255,255,.2); }
 .urteil { margin-top: 9px; font-size: 16px; color: rgba(255,255,255,.85); }
+/* Sportarten (seit 1.1): jede hat ihre eigene Farbe, als Punkt vor dem Namen */
+.punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--f, var(--blau)); box-shadow: 0 0 8px var(--f, var(--blau)); vertical-align: 1px; margin-right: 7px; flex-shrink: 0; }
+.training .sp { color: #fff; }
+.sportwahl { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; }
+.sportwahl button { display: inline-flex; align-items: center; padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(140,200,255,.22); background: rgba(255,255,255,.04); font-family: var(--rajdhani); font-weight: 700; font-size: 17px; }
+.sportwahl button.an { background: rgba(0,150,255,.2); border-color: var(--f, var(--blau)); box-shadow: inset 0 0 0 1px var(--f, var(--blau)); }
+.sportwahl .punkt { margin-right: 8px; }
+.wahl button .punkt { width: 8px; height: 8px; margin-right: 6px; }
+.chips.sporte span { display: inline-flex; align-items: center; color: #fff; }
 
 /* Woche */
 .wochenwahl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
@@ -258,12 +269,14 @@ button.training:active { border-color: var(--blau); }
       <div class="zielzeile"><span id="wZielText"></span><span class="sterne" id="wSterne"></span></div>
       <div class="fortschritt"><i id="wZielBalken"></i></div>
       <div class="klein" id="wVergleich"></div>
+      <div class="chips sporte" id="wSport" hidden></div>
     </div>
     <div class="raster" id="wRaster"></div>
   </section>
 
   <!-- ================= ANALYSE ================= -->
   <section class="seite" id="seiteAnalyse" hidden>
+    <div class="wahl" id="aSportWahl" hidden></div>
     <div class="titel" style="margin-top:4px">SO STEIGERST DU DICH</div>
     <div class="karte">
       <div class="trend" id="aTrend"></div>
@@ -297,6 +310,8 @@ button.training:active { border-color: var(--blau); }
 <!-- ================= Blatt: Training eintragen ================= -->
 <div class="blatt" id="blattEintrag" hidden><div class="innen">
   <div class="blatt-kopf"><h2 id="eTitel">TRAINING EINTRAGEN</h2><button class="rund" id="eZu" aria-label="Schließen">✕</button></div>
+  <div class="titel" style="margin-top:0">WAS HAST DU GEMACHT?</div>
+  <div class="sportwahl" id="eSport"></div>
   <div class="uhr" id="uhrKasten">
     <b><small>STOPPUHR</small><span id="uZeit">00:00</span></b>
     <button id="uNull" hidden>NULL</button>
@@ -307,10 +322,10 @@ button.training:active { border-color: var(--blau); }
   <div class="schnell" id="eSchnell"><button data-min="10">10</button><button data-min="15">15</button><button data-min="20">20</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button></div>
   <label class="feld"><small>WANN?</small><input id="eTag" type="date"></label>
   <div class="zwei">
-    <label class="feld"><small>STRECKE <i>KM</i></small><input id="eKm" type="text" inputmode="decimal" autocomplete="off" placeholder="–" maxlength="6"></label>
+    <label class="feld" id="fKm"><small>STRECKE <i>KM</i></small><input id="eKm" type="text" inputmode="decimal" autocomplete="off" placeholder="–" maxlength="6"></label>
     <label class="feld"><small>KALORIEN <i>KCAL</i></small><input id="eKcal" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="5"></label>
     <label class="feld"><small>PULS <i>SCHNITT</i></small><input id="ePuls" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="3"></label>
-    <label class="feld"><small>STUFE <i>WIDERSTAND</i></small><input id="eStufe" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="2"></label>
+    <label class="feld" id="fStufe"><small>STUFE <i id="eStufeArt">WIDERSTAND</i></small><input id="eStufe" type="text" inputmode="numeric" autocomplete="off" placeholder="–" maxlength="2"></label>
   </div>
   <div class="titel" style="margin-top:12px">WIE WAR ES?</div>
   <div class="gefuehl" id="eGefuehl"><button data-g="1">LEICHT</button><button data-g="2">GUT</button><button data-g="3">HART</button></div>
@@ -349,7 +364,7 @@ button.training:active { border-color: var(--blau); }
 (function () {
 'use strict';
 
-const VERSION = '1.0';
+const VERSION = '1.1';
 const SCHLUESSEL = 'vorixFit';             // Speicher im Browser (nie ein anderer Vorix-Schlüssel)
 const SCHLUESSEL_UHR = 'vorixFitUhr';      // die Stoppuhr merkt sich, wann sie gestartet wurde
 const SCHLUESSEL_KAPUTT = 'vorixFitKaputt';// Kopie, falls der Speicher einmal nicht lesbar ist
@@ -364,6 +379,27 @@ const MONATE = ['JANUAR', 'FEBRUAR', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'A
 const GEFUEHL = ['', 'leicht', 'gut', 'hart'];
 const UMFANG = 2 * Math.PI * 92;
 const ZIEL_MIN = 10, ZIEL_MAX = 1000, MIN_MAX = 600;
+
+/* Sportarten (seit 1.1). Nur Ausdauer an Geräten oder zu Fuß, kein Schwimmen und kein Fußball (Ibos Wunsch).
+   km: ob es eine Strecke gibt. stufe: wie die Stufe heißt, null = keine Stufe. bei: für Sätze wie „… beim Joggen“. */
+const SPORT = {
+  crosstrainer: { name: 'Crosstrainer', farbe: '#00aaff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Crosstrainer' },
+  joggen:       { name: 'Joggen',       farbe: '#2fcf78', km: true,  stufe: null,          bei: 'beim Joggen' },
+  laufband:     { name: 'Laufband',     farbe: '#22d3c5', km: true,  stufe: 'TEMPO-STUFE', bei: 'auf dem Laufband' },
+  gehen:        { name: 'Gehen',        farbe: '#ffc83d', km: true,  stufe: null,          bei: 'beim Gehen' },
+  heimtrainer:  { name: 'Heimtrainer',  farbe: '#ff9a3d', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Heimtrainer' },
+  rudern:       { name: 'Rudergerät',   farbe: '#a98bff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Rudergerät' },
+  seilspringen: { name: 'Seilspringen', farbe: '#ff6bb5', km: false, stufe: null,          bei: 'beim Seilspringen' }
+};
+const SPORT_REIHE = ['crosstrainer', 'joggen', 'laufband', 'gehen', 'heimtrainer', 'rudern', 'seilspringen'];
+const STANDARD_SPORT = 'crosstrainer';                                     // alte Einträge ohne Sportart waren alle Crosstrainer
+function istSport(s) { return typeof s === 'string' && Object.prototype.hasOwnProperty.call(SPORT, s); }
+function sportVon(t) { return t && istSport(t.sport) ? t.sport : STANDARD_SPORT; }
+function punktHtml(s) { return '<span class="punkt" style="--f:' + SPORT[s].farbe + '"></span>'; }
+function benutzteSporte(trainings) {                                      // in fester Reihenfolge
+  const da = {}; for (const t of trainings) da[sportVon(t)] = true;
+  return SPORT_REIHE.filter(function (s) { return da[s]; });
+}
 
 /* ================= Datum (immer Ortszeit, mittags, damit die Zeitumstellung nichts verschiebt) ================= */
 function zwei(n) { return String(n).padStart(2, '0'); }
@@ -403,16 +439,18 @@ function tempo(t) { return t && t.km && t.min >= 5 ? t.km / (t.min / 60) : null;
 function wocheDaten(trainings, mo) {
   const start = iso(mo), ende = iso(plusTage(mo, 6));
   const tage = [0, 0, 0, 0, 0, 0, 0];
+  const proSport = {};                                                    // Minuten pro Sportart
   let min = 0, anzahl = 0, km = 0, kmMin = 0, kcal = 0, pulsMal = 0, pulsMin = 0;
   for (const t of trainings) {
     if (t.tag < start || t.tag > ende) continue;
     tage[tageZwischen(mo, vonIso(t.tag))] += t.min;
+    const s = sportVon(t); proSport[s] = (proSport[s] || 0) + t.min;
     min += t.min; anzahl++; kcal += zahl(t.kcal);
     if (t.km) { km += t.km; kmMin += t.min; }
     if (t.puls) { pulsMal += t.puls * t.min; pulsMin += t.min; }
   }
   return { min: min, anzahl: anzahl, km: km, kmMin: kmMin, kcal: kcal, puls: pulsMin ? pulsMal / pulsMin : null,
-           tempo: kmMin ? km / (kmMin / 60) : null, tage: tage, aktiv: tage.filter(function (x) { return x > 0; }).length };
+           tempo: kmMin ? km / (kmMin / 60) : null, tage: tage, aktiv: tage.filter(function (x) { return x > 0; }).length, proSport: proSport };
 }
 
 function wochenListe(trainings, h, n) {                                   // die letzten n Wochen, die älteste zuerst
@@ -466,17 +504,22 @@ function rekorde(trainings) {
   return r;
 }
 
-/* Bewertung: vergleicht ein Training nur mit deinen Trainings davor, nicht mit anderen Leuten. */
+/* Bewertung: vergleicht ein Training nur mit deinen Trainings davor, nicht mit anderen Leuten.
+   Seit 1.1 nur mit derselben Sportart (30 Minuten Gehen sind etwas anderes als 30 Minuten Joggen). */
 function bewerten(t, trainings) {
-  const davor = trainings.filter(function (x) { return x.id !== t.id && (x.tag < t.tag || (x.tag === t.tag && x.id < t.id)); });
-  if (!davor.length) return { sterne: 3, text: 'Dein erstes Training in der App. Guter Anfang!' };
+  const sport = sportVon(t);
+  const vorher = trainings.filter(function (x) { return x.id !== t.id && (x.tag < t.tag || (x.tag === t.tag && x.id < t.id)); });
+  if (!vorher.length) return { sterne: 3, text: 'Dein erstes Training in der App. Guter Anfang!' };
+  const davor = vorher.filter(function (x) { return sportVon(x) === sport; });
+  if (!davor.length) return { sterne: 3, text: 'Zum ersten Mal ' + SPORT[sport].name + ' eingetragen. Guter Anfang!' };
+  const mehrere = benutzteSporte(trainings.concat([t])).length > 1, bei = mehrere ? ' ' + SPORT[sport].bei : '';
   let summe = 0, max = 0;
   for (const x of davor) { summe += x.min; if (x.min > max) max = x.min; }
   const schnitt = summe / davor.length, v = t.min / schnitt, s = schnittText(schnitt) + ' Min';
-  if (t.min > max) return { sterne: 5, text: 'Neuer Rekord: dein längstes Training bis dahin!' };
-  if (v >= 1.15) return { sterne: 5, text: 'Deutlich länger als dein Durchschnitt (' + s + ').' };
-  if (v >= 0.95) return { sterne: 4, text: 'So lang wie dein Durchschnitt (' + s + ') oder etwas mehr.' };
-  if (v >= 0.7) return { sterne: 3, text: 'Etwas kürzer als dein Durchschnitt (' + s + ').' };
+  if (t.min > max) return { sterne: 5, text: 'Neuer Rekord: dein längstes Training' + bei + ' bis dahin!' };
+  if (v >= 1.15) return { sterne: 5, text: 'Deutlich länger als dein Durchschnitt' + bei + ' (' + s + ').' };
+  if (v >= 0.95) return { sterne: 4, text: 'So lang wie dein Durchschnitt' + bei + ' (' + s + ') oder etwas mehr.' };
+  if (v >= 0.7) return { sterne: 3, text: 'Etwas kürzer als dein Durchschnitt' + bei + ' (' + s + ').' };
   return { sterne: 2, text: 'Ein kurzes Training. Auch das zählt.' };
 }
 function sterneWoche(min, ziel) { const p = min / ziel; return p >= 1 ? 5 : p >= 0.8 ? 4 : p >= 0.6 ? 3 : p >= 0.3 ? 2 : p > 0 ? 1 : 0; }
@@ -494,7 +537,7 @@ function trainingPruefen(t) {
   if (typeof t.tag !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.tag) || iso(vonIso(t.tag)) !== t.tag) return null;
   const min = Math.round(Number(t.min));
   if (!(min >= 1 && min <= MIN_MAX)) return null;
-  return { id: 0, tag: t.tag, min: min, km: wahl(t.km, 0.01, 200, false), kcal: wahl(t.kcal, 1, 9999, true),
+  return { id: 0, tag: t.tag, sport: sportVon(t), min: min, km: wahl(t.km, 0.01, 200, false), kcal: wahl(t.kcal, 1, 9999, true),
            puls: wahl(t.puls, 40, 230, true), stufe: wahl(t.stufe, 1, 99, true), gefuehl: wahl(t.gefuehl, 1, 3, true) };
 }
 function pruefen(roh) {                                                   // gibt saubere Daten zurück oder null
@@ -540,9 +583,9 @@ function demoDaten(h) {
       if (z() < 0.12) continue;
       const tag = plusTage(start, w * 7 + tagNr);
       if (tag > h) continue;
-      const min = Math.round(13 + w * 1.5 + z() * 8);
-      d.trainings.push({ id: ++id, tag: iso(tag), min: min, km: Math.round(min * (0.135 + w * 0.003 + z() * 0.02) * 10) / 10,
-        kcal: Math.round(min * (7 + z() * 2)), puls: Math.round(128 + z() * 20), stufe: Math.min(9, 3 + Math.floor(w / 2)), gefuehl: 1 + Math.floor(z() * 3) });
+      const min = Math.round(13 + w * 1.5 + z() * 8), joggen = tagNr === 5;   // samstags Joggen, sonst Crosstrainer
+      d.trainings.push({ id: ++id, tag: iso(tag), sport: joggen ? 'joggen' : 'crosstrainer', min: min, km: Math.round(min * (0.135 + w * 0.003 + z() * 0.02) * 10) / 10,
+        kcal: Math.round(min * (7 + z() * 2)), puls: Math.round(128 + z() * 20), stufe: joggen ? null : Math.min(9, 3 + Math.floor(w / 2)), gefuehl: 1 + Math.floor(z() * 3) });
     }
   }
   return d;
@@ -551,6 +594,7 @@ function demoDaten(h) {
 /* ================= Bildschirm ================= */
 let daten = laden();
 let aktuelleSeite = 'Heute', wocheVersatz = 0, metrik = 'min', bearbeite = null, gefuehl = null, hinweisZeit = 0;
+let sport = STANDARD_SPORT, aSport = 'alle';                              // Sportart beim Eintragen und Filter in der Analyse
 
 function chipsHtml(t) {
   const c = [];
@@ -563,7 +607,8 @@ function chipsHtml(t) {
   return c.length ? '<div class="chips"><span>' + c.join('</span><span>') + '</span></div>' : '';
 }
 function trainingHtml(t, h, mitUrteil) {
-  let html = '<div class="oben"><span class="wann">' + tagName(t.tag, h) + '</span><span class="min">' + t.min + ' <small>Min</small></span></div>' + chipsHtml(t);
+  const s = sportVon(t);
+  let html = '<div class="oben"><span class="wann">' + punktHtml(s) + '<span class="sp">' + SPORT[s].name + '</span> · ' + tagName(t.tag, h) + '</span><span class="min">' + t.min + ' <small>Min</small></span></div>' + chipsHtml(t);
   if (mitUrteil) { const b = bewerten(t, daten.trainings); html += '<div class="urteil"><span class="sterne">' + sterneHtml(b.sterne) + '</span><br>' + b.text + '</div>'; }
   return html;
 }
@@ -584,7 +629,7 @@ function zeichneHeute() {
   $('hSerieText').textContent = serie === 1 ? 'Woche' : 'Wochen';
   const l = sortiert()[0];
   $('hLetztes').innerHTML = l ? '<div class="training">' + trainingHtml(l, h, true) + '</div>'
-    : '<div class="leer">Noch kein Training. Tipp nach dem Crosstrainer auf den blauen Knopf.</div>';
+    : '<div class="leer">Noch kein Training. Tipp nach dem Training auf den blauen Knopf.</div>';
   uhrZeigen();
 }
 
@@ -616,6 +661,11 @@ function zeichneWoche() {
   }
   $('wVergleich').textContent = vergleich;
 
+  // Minuten pro Sportart, sobald du mehr als eine Sportart benutzt
+  const sp = $('wSport'), welche = SPORT_REIHE.filter(function (s) { return w.proSport[s]; });
+  sp.hidden = !welche.length || benutzteSporte(daten.trainings).length < 2;
+  sp.innerHTML = sp.hidden ? '' : welche.map(function (s) { return '<span>' + punktHtml(s) + SPORT[s].name + ' ' + w.proSport[s] + ' Min</span>'; }).join('');
+
   const tageBisher = wocheVersatz === 0 ? wochentag(h) + 1 : 7;
   $('wRaster').innerHTML =
     zelle('MINUTEN', w.min, '') + zelle('TRAININGS', w.anzahl, w.aktiv === 1 ? 'an 1 Tag' : 'an ' + w.aktiv + ' Tagen') +
@@ -634,7 +684,16 @@ const METRIK = {
 };
 
 function zeichneAnalyse() {
-  const h = heute(), tr = daten.trainings, t = trend(tr, h), feld = $('aTrend');
+  // Filter nach Sportart: nur da, wenn du mehr als eine Sportart benutzt
+  const benutzt = benutzteSporte(daten.trainings), wahlFeld = $('aSportWahl');
+  if (aSport !== 'alle' && benutzt.indexOf(aSport) < 0) aSport = 'alle';
+  if (benutzt.length < 2) aSport = 'alle';
+  wahlFeld.hidden = benutzt.length < 2;
+  wahlFeld.innerHTML = wahlFeld.hidden ? '' : '<button data-s="alle"' + (aSport === 'alle' ? ' class="an"' : '') + '>ALLE</button>' +
+    benutzt.map(function (s) { return '<button data-s="' + s + '"' + (aSport === s ? ' class="an"' : '') + '>' + punktHtml(s) + SPORT[s].name.toUpperCase() + '</button>'; }).join('');
+  const alleSporte = aSport === 'alle';
+  const h = heute(), tr = alleSporte ? daten.trainings : daten.trainings.filter(function (x) { return sportVon(x) === aSport; });
+  const t = trend(tr, h), feld = $('aTrend');
   let text, art = '';
   if (!tr.length) text = 'Trag dein erstes Training ein. Dann siehst du hier, wie du dich steigerst.';
   else if (t.art === 'leer') text = 'Noch zu wenig Wochen. Nach deiner ersten ganzen Woche steht hier, ob du dich steigerst.';
@@ -645,17 +704,18 @@ function zeichneAnalyse() {
   feld.textContent = text; feld.className = 'trend ' + art;
 
   const m = METRIK[metrik], wochen = wochenListe(tr, h, 8), werte = wochen.map(m.wert);
+  const mitZiel = metrik === 'min' && alleSporte;                         // das Wochenziel gilt für alle Sportarten zusammen
   let max = Math.max.apply(null, werte);
-  if (metrik === 'min') max = Math.max(max, daten.ziel);
+  if (mitZiel) max = Math.max(max, daten.ziel);
   if (!max) max = 1;
   let html = '';
   for (let i = 0; i < 8; i++) {
     const x = werte[i];
     html += '<div class="spalte' + (i === 7 ? ' heute' : '') + '"><em>' + (x ? m.text(x) : '') + '</em><i' + (x ? '' : ' class="null"') + ' style="height:' + Math.round(x / max * 120) + 'px"></i><b>' + kw(wochen[i].mo) + '</b></div>';
   }
-  if (metrik === 'min') html += '<div class="ziellinie" style="bottom:' + (26 + Math.round(daten.ziel / max * 120)) + 'px"></div>';
+  if (mitZiel) html += '<div class="ziellinie" style="bottom:' + (26 + Math.round(daten.ziel / max * 120)) + 'px"></div>';
   $('aBalken').innerHTML = html;
-  $('aLegende').textContent = m.name + ', die letzten 8 Wochen. Unten steht die Kalenderwoche, ganz rechts ist diese Woche.' + (metrik === 'min' ? ' Die grüne Linie ist dein Ziel (' + daten.ziel + ' Min).' : '');
+  $('aLegende').textContent = m.name + (alleSporte ? '' : ' (nur ' + SPORT[aSport].name + ')') + ', die letzten 8 Wochen. Unten steht die Kalenderwoche, ganz rechts ist diese Woche.' + (mitZiel ? ' Die grüne Linie ist dein Ziel (' + daten.ziel + ' Min).' : '');
   for (const b of $('aWahl').children) b.className = b.dataset.m === metrik ? 'an' : '';
 
   // Durchschnitt seit dem ersten Training
@@ -676,13 +736,19 @@ function zeichneAnalyse() {
     : '';
   $('aSchnitt').hidden = !tr.length;
 
-  const r = rekorde(tr), serie = laengsteWochenSerie(tr, daten.ziel);
+  // Strecke und Tempo kann man nur innerhalb einer Sportart vergleichen. Bei ALLE und mehreren Sportarten: je Sportart.
+  const r = rekorde(tr), serie = alleSporte ? laengsteWochenSerie(tr, daten.ziel) : 0;
+  const mitSport = alleSporte && benutzt.length > 1;
+  let strecke = '';
+  for (const s of (mitSport ? benutzt : [null])) {
+    const rs = s ? rekorde(tr.filter(function (x) { return sportVon(x) === s; })) : r, dazu = s ? SPORT[s].name + ', ' : '';
+    if (rs.weitestes) strecke += reihe('Weiteste Strecke', dazu + tagName(rs.weitestes.tag, h), komma(rs.weitestes.km, 1) + ' km');
+    if (rs.schnellstes) strecke += reihe('Schnellstes Tempo', dazu + tagName(rs.schnellstes.tag, h), komma(tempo(rs.schnellstes), 1) + ' km/h');
+  }
   $('aRekorde').innerHTML = tr.length
-    ? reihe('Längstes Training', tagName(r.laengstes.tag, h), r.laengstes.min + ' Min') +
-      (r.weitestes ? reihe('Weiteste Strecke', tagName(r.weitestes.tag, h), komma(r.weitestes.km, 1) + ' km') : '') +
-      (r.schnellstes ? reihe('Schnellstes Tempo', tagName(r.schnellstes.tag, h), komma(tempo(r.schnellstes), 1) + ' km/h') : '') +
+    ? reihe('Längstes Training', (mitSport ? SPORT[sportVon(r.laengstes)].name + ', ' : '') + tagName(r.laengstes.tag, h), r.laengstes.min + ' Min') + strecke +
       reihe('Beste Woche', 'KW ' + kw(vonIso(r.besteWoche.mo)) + ', ab ' + kurzDatum(vonIso(r.besteWoche.mo)), r.besteWoche.min + ' Min') +
-      reihe('Längste Serie', 'Wochen mit geschafftem Ziel', serie + (serie === 1 ? ' Woche' : ' Wochen'))
+      (alleSporte ? reihe('Längste Serie', 'Wochen mit geschafftem Ziel', serie + (serie === 1 ? ' Woche' : ' Wochen')) : '')
     : '<div class="klein" style="margin:0">Noch keine Rekorde. Der erste kommt mit deinem ersten Training.</div>';
 
   $('aGesamt').innerHTML = zelle('TRAININGS', tr.length, '') + zeitZelle(summe) + zelle('STRECKE', km ? komma(km, 1) : '–', km ? 'km' : '') + zelle('KALORIEN', kcal || '–', kcal ? 'kcal' : '');
@@ -763,9 +829,23 @@ function uhrNull() { uhr = { laeuft: false, start: 0, summe: 0 }; uhrMerken(); u
 /* ================= Eintragen ================= */
 function gefuehlSetzen(g) { gefuehl = g; for (const b of $('eGefuehl').children) b.className = Number(b.dataset.g) === g ? 'an' : ''; }
 function schnellZeigen() { const v = $('eMin').value.trim(); for (const b of $('eSchnell').children) b.className = b.dataset.min === v ? 'an' : ''; }
+/* Sportart wählen: Felder, die nicht passen (Strecke beim Seilspringen, Stufe beim Joggen), verschwinden. */
+function sportSetzen(s) {
+  sport = istSport(s) ? s : STANDARD_SPORT;
+  const art = SPORT[sport];
+  for (const b of $('eSport').children) b.className = b.dataset.s === sport ? 'an' : '';
+  $('fKm').hidden = !art.km;
+  $('fStufe').hidden = !art.stufe;
+  $('eStufeArt').textContent = art.stufe || '';
+}
+function letzterSport() {                                                 // die Sportart vom zuletzt eingetragenen Training
+  let l = null; for (const t of daten.trainings) if (!l || t.id > l.id) l = t;
+  return sportVon(l);
+}
 function eintragAuf(id) {
   const t = id ? daten.trainings.find(function (x) { return x.id === id; }) : null;
   bearbeite = t ? t.id : null;
+  sportSetzen(t ? sportVon(t) : letzterSport());
   const h = iso(heute());
   $('eTitel').textContent = t ? 'TRAINING ÄNDERN' : 'TRAINING EINTRAGEN';
   $('uhrKasten').hidden = !!t;
@@ -790,8 +870,9 @@ function feldZahl(id) {
   return /^\d+(\.\d+)?$/.test(roh) ? Number(roh) : NaN;
 }
 function eintragLesen() {
-  const tag = $('eTag').value, min = feldZahl('eMin'), km = feldZahl('eKm'), kcal = feldZahl('eKcal'), puls = feldZahl('ePuls'), stufe = feldZahl('eStufe');
-  if (min === null) return 'Wie lange warst du auf dem Crosstrainer? Trag die Minuten ein.';
+  const art = SPORT[sport];                                               // versteckte Felder zählen nicht
+  const tag = $('eTag').value, min = feldZahl('eMin'), km = art.km ? feldZahl('eKm') : null, kcal = feldZahl('eKcal'), puls = feldZahl('ePuls'), stufe = art.stufe ? feldZahl('eStufe') : null;
+  if (min === null) return 'Wie lange hast du trainiert? Trag die Minuten ein.';
   if (!(min >= 1 && min <= MIN_MAX)) return 'Die Minuten müssen zwischen 1 und ' + MIN_MAX + ' liegen.';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tag) || iso(vonIso(tag)) !== tag) return 'Bitte wähl den Tag aus.';
   if (tag > iso(heute())) return 'Der Tag liegt in der Zukunft. Trag das Training ein, wenn es fertig ist.';
@@ -799,7 +880,7 @@ function eintragLesen() {
   if (kcal !== null && !(kcal >= 1 && kcal <= 9999)) return 'Die Kalorien stimmen nicht.';
   if (puls !== null && !(puls >= 40 && puls <= 230)) return 'Der Puls muss zwischen 40 und 230 liegen.';
   if (stufe !== null && !(stufe >= 1 && stufe <= 99)) return 'Die Stufe muss zwischen 1 und 99 liegen.';
-  return { tag: tag, min: Math.round(min), km: km === null ? null : Math.round(km * 100) / 100, kcal: kcal === null ? null : Math.round(kcal),
+  return { tag: tag, sport: sport, min: Math.round(min), km: km === null ? null : Math.round(km * 100) / 100, kcal: kcal === null ? null : Math.round(kcal),
            puls: puls === null ? null : Math.round(puls), stufe: stufe === null ? null : Math.round(stufe), gefuehl: gefuehl };
 }
 function eintragSpeichern() {
@@ -812,7 +893,7 @@ function eintragSpeichern() {
   const neu = !alt;
   blattZu();
   if (neu) seite('Heute'); else alles();
-  hinweis(neu ? 'Gespeichert ✓ ' + e.min + ' Minuten' : 'Geändert ✓');
+  hinweis(neu ? 'Gespeichert ✓ ' + e.min + ' Minuten ' + SPORT[e.sport].name : 'Geändert ✓');
 }
 
 /* ================= Einstellungen ================= */
@@ -822,9 +903,12 @@ function zielAendern(um) {
   $('sZiel').textContent = daten.ziel;
   speichern();
 }
+function sicherungText(d) {
+  return JSON.stringify({ app: 'VORIX FIT', v: 1, ziel: d.ziel, trainings: d.trainings.map(function (t) { return { tag: t.tag, sport: sportVon(t), min: t.min, km: t.km, kcal: t.kcal, puls: t.puls, stufe: t.stufe, gefuehl: t.gefuehl }; }) });
+}
 function sicherungZeigen() {
   const feld = $('sText');
-  feld.value = JSON.stringify({ app: 'VORIX FIT', v: 1, ziel: daten.ziel, trainings: daten.trainings.map(function (t) { return { tag: t.tag, min: t.min, km: t.km, kcal: t.kcal, puls: t.puls, stufe: t.stufe, gefuehl: t.gefuehl }; }) });
+  feld.value = sicherungText(daten);
   feld.focus(); feld.select();
   const fertig = function () { hinweis('Sicherung kopiert. Füg sie zum Beispiel in deine Notizen ein.'); };
   const vonHand = function () { hinweis('Die Sicherung steht im Feld. Markier sie und tipp auf Kopieren.'); };
@@ -855,6 +939,8 @@ $('lListe').addEventListener('click', function (e) { const b = e.target.closest(
 $('wZurueck').addEventListener('click', function () { wocheVersatz--; zeichneWoche(); });
 $('wVor').addEventListener('click', function () { if (wocheVersatz < 0) { wocheVersatz++; zeichneWoche(); } });
 $('aWahl').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { metrik = b.dataset.m; zeichneAnalyse(); } });
+$('aSportWahl').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { aSport = b.dataset.s; zeichneAnalyse(); } });
+$('eSport').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) sportSetzen(b.dataset.s); });
 $('sMinus').addEventListener('click', function () { zielAendern(-10); });
 $('sPlus').addEventListener('click', function () { zielAendern(10); });
 $('sZeigen').addEventListener('click', sicherungZeigen);
@@ -887,6 +973,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 setInterval(function () { if (uhr.laeuft) uhrZeigen(); }, 500);
 
 /* ================= Start ================= */
+$('eSport').innerHTML = SPORT_REIHE.map(function (s) { return '<button type="button" data-s="' + s + '" style="--f:' + SPORT[s].farbe + '"><span class="punkt"></span>' + SPORT[s].name + '</button>'; }).join('');
 $('demoHinweis').hidden = !DEMO;
 uhrLaden();
 seite('Heute');
@@ -939,6 +1026,18 @@ function selbsttest() {
   p('Bewertung: zählt nur Trainings davor', bewerten(b[1], b.concat([T('2026-12-20', 90, { id: 8 })])).sterne === 4);
   p('Sterne der Woche', [0, 10, 18, 36, 48, 60, 90].map(function (m) { return sterneWoche(m, 60); }).join('') === '0123455');
 
+  // Sportarten (seit 1.1)
+  const j = nr([T('2026-12-01', 20), T('2026-12-03', 20), T('2026-12-06', 10, { sport: 'joggen' })]);
+  const j1 = bewerten(T('2026-12-02', 10, { id: 9, sport: 'joggen' }), j.slice(0, 2)), j2 = bewerten(T('2026-12-10', 12, { id: 9, sport: 'joggen' }), j);
+  p('Bewertung: nur dieselbe Sportart', j1.sterne === 3 && j1.text.indexOf('Zum ersten Mal Joggen') === 0 && j2.sterne === 5 && j2.text.indexOf('beim Joggen') > 0 && bewerten(T('2026-12-10', 20, { id: 9 }), j).sterne === 4);
+  const ps = pruefen({ trainings: [{ tag: '2026-12-29', min: 20 }, { tag: '2026-12-29', min: 20, sport: 'joggen' }, { tag: '2026-12-29', min: 20, sport: '__proto__' }, { tag: '2026-12-29', min: 20, sport: 'constructor' }, { tag: '2026-12-29', min: 20, sport: 'schwimmen' }, { tag: '2026-12-29', min: 20, sport: 5 }] }).daten.trainings;
+  p('Sportart: alt wird Crosstrainer, Unsinn auch', ps.length === 6 && ps.map(function (t) { return t.sport; }).join(',') === 'crosstrainer,joggen,crosstrainer,crosstrainer,crosstrainer,crosstrainer');
+  const ws = wocheDaten(nr([T('2026-12-28', 20, { sport: 'joggen' }), T('2026-12-29', 30), T('2026-12-30', 10, { sport: 'joggen' }), T('2026-12-21', 50, { sport: 'gehen' })]), d('2026-12-28'));
+  p('Woche: Minuten pro Sportart', ws.min === 60 && ws.proSport.joggen === 30 && ws.proSport.crosstrainer === 30 && !ws.proSport.gehen);
+  p('Benutzte Sportarten in fester Reihenfolge', benutzteSporte(nr([T('2026-12-01', 5, { sport: 'seilspringen' }), T('2026-12-02', 5, { sport: 'joggen' }), T('2026-12-03', 5)])).join(',') === 'crosstrainer,joggen,seilspringen' && benutzteSporte([]).length === 0);
+  const sg = pruefen(JSON.parse(sicherungText({ ziel: 70, trainings: nr([T('2026-12-28', 20, { sport: 'rudern', km: 2 }), T('2026-12-29', 15)]) })));
+  p('Sicherung behält die Sportart', sg.daten.ziel === 70 && sg.daten.trainings[0].sport === 'rudern' && sg.daten.trainings[0].km === 2 && sg.daten.trainings[1].sport === 'crosstrainer');
+
   const g = pruefen({ ziel: 90, trainings: [{ tag: '2026-12-29', min: 20, km: '3.456', kcal: 150.4, puls: 300, stufe: 5, gefuehl: 2 }, { tag: '2026-02-31', min: 20 }, { tag: '2026-12-29', min: 0 }, { tag: 'x', min: 5 }, null, { tag: '2026-12-28', min: '12' }] });
   p('Prüfen: gute Einträge bleiben', g.daten.trainings.length === 2 && g.verworfen === 4 && g.daten.ziel === 90);
   p('Prüfen: Werte werden sauber', g.daten.trainings[0].km === 3.46 && g.daten.trainings[0].kcal === 150 && g.daten.trainings[0].puls === null && g.daten.trainings[1].min === 12 && g.daten.trainings[1].id === 2);
@@ -949,6 +1048,7 @@ function selbsttest() {
   p('Tag-Namen', tagName('2026-12-29', d('2026-12-29')) === 'Heute' && tagName('2026-12-28', d('2026-12-29')) === 'Gestern' && tagName('2026-12-24', d('2026-12-29')) === 'Do, 24.12.' && tagName('2026-12-24', d('2027-01-02')) === 'Do, 24.12.2026');
   const demo = demoDaten(d('2026-12-29'));
   p('Beispiel-Zahlen sind gültig', demo.trainings.length > 15 && pruefen(demo).verworfen === 0 && demo.trainings.every(function (t) { return t.tag <= '2026-12-29'; }));
+  p('Beispiel-Zahlen: Joggen ohne Stufe', demo.trainings.some(function (t) { return t.sport === 'joggen'; }) && demo.trainings.every(function (t) { return t.sport !== 'joggen' || t.stufe === null; }));
   p('Echter Speicher wird im Test nicht angefasst', daten.trainings.length === 0 && speichern() === true);
 
   const feld = $('selbsttest');
