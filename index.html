@@ -49,7 +49,7 @@
 @font-face { font-family: "Rajdhani"; font-style: normal; font-weight: 700; font-display: swap; src: url(schrift/rajdhani-700.woff2) format("woff2"); }
 :root {
   --blau: #00aaff; --blau-tief: #0a5cff; --hell: #8fdcff; --dunkel: #03070d; --karte: #0a1424; --linie: rgba(120,190,255,.14);
-  --gruen: #2fcf78; --gelb: #ffc83d; --rot: #ff6b7c;
+  --erfolg: #ffffff; --gelb: #ffc83d; --rot: #ff6b7c;   /* kein Grün: Grün ist nicht im VORIX-Design (Ibo, 30.12.2026) */
   --orbitron: "Orbitron", "Rajdhani", Arial, sans-serif; --rajdhani: "Rajdhani", "Segoe UI", Arial, sans-serif;
   --weich: cubic-bezier(.16,1,.3,1);
   color-scheme: dark;
@@ -99,7 +99,7 @@ a { color: inherit; }
 .ringmitte b { font-family: var(--orbitron); font-weight: 900; font-size: 54px; line-height: 1.05; }
 .ringmitte span { font-size: 16px; color: rgba(255,255,255,.72); }
 .ringmitte em { font-style: normal; font-family: var(--orbitron); font-size: 11px; letter-spacing: .16em; margin-top: 6px; color: var(--hell); }
-.ringmitte em.geschafft { color: var(--gruen); }
+.ringmitte em.geschafft { color: var(--erfolg); text-shadow: 0 0 10px rgba(0,170,255,.9); }
 .drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .drei div { border-radius: 18px; padding: 12px 6px; text-align: center; background: rgba(10,20,36,.85); border: 1px solid var(--linie); min-width: 0; }
 .drei small, .raster small { display: block; font-family: var(--orbitron); font-size: 9px; letter-spacing: .22em; color: var(--hell); opacity: .8; }
@@ -107,7 +107,7 @@ a { color: inherit; }
 .drei span { font-size: 14px; color: rgba(255,255,255,.6); }
 .gross { display: block; width: 100%; padding: 17px 14px; border: 0; border-radius: 18px; font-family: var(--orbitron); font-weight: 900; font-size: 15px; letter-spacing: .14em; color: #fff; background: linear-gradient(120deg, var(--blau-tief), var(--blau)); box-shadow: 0 12px 34px rgba(0,120,255,.38); transition: transform .2s var(--weich), box-shadow .2s; }
 .gross:active { transform: scale(.98); box-shadow: 0 6px 18px rgba(0,120,255,.3); }
-.gross.laeuft { background: linear-gradient(120deg, #0b7a43, var(--gruen)); box-shadow: 0 12px 34px rgba(47,207,120,.3); }
+.gross.laeuft { background: linear-gradient(120deg, var(--blau-tief), var(--blau) 55%, var(--hell)); box-shadow: 0 12px 34px rgba(0,170,255,.5); }
 .zweit { display: block; width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(140,200,255,.28); background: rgba(255,255,255,.04); font-family: var(--orbitron); font-weight: 700; font-size: 13px; letter-spacing: .12em; }
 .zweit:active { border-color: var(--blau); }
 .zweit.rot { border-color: rgba(255,107,124,.5); color: var(--rot); }
@@ -147,11 +147,11 @@ button.training:active { border-color: var(--blau); }
 .spalte b { height: 20px; margin-top: 6px; font-family: var(--orbitron); font-weight: 500; font-size: 10px; letter-spacing: .06em; color: rgba(255,255,255,.55); white-space: nowrap; }
 .spalte.heute b { color: #fff; font-weight: 900; }
 .spalte.heute i { background: linear-gradient(180deg, #9be8ff, var(--blau)); }
-.ziellinie { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgba(47,207,120,.75); pointer-events: none; }
+.ziellinie { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgba(255,255,255,.8); pointer-events: none; }
 .zielzeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .fortschritt { height: 12px; border-radius: 8px; background: rgba(140,200,255,.13); overflow: hidden; margin-top: 10px; }
 .fortschritt i { display: block; height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, var(--blau-tief), var(--blau)); transition: width .8s var(--weich); }
-.fortschritt i.voll { background: linear-gradient(90deg, #0b9a55, var(--gruen)); }
+.fortschritt i.voll { background: linear-gradient(90deg, var(--blau), var(--erfolg)); box-shadow: 0 0 12px rgba(0,170,255,.7); }
 .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .raster div { border-radius: 18px; padding: 12px 14px; background: rgba(10,20,36,.85); border: 1px solid var(--linie); min-width: 0; }
 .raster b { display: block; font-family: var(--orbitron); font-weight: 900; font-size: 21px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -159,7 +159,7 @@ button.training:active { border-color: var(--blau); }
 
 /* Analyse */
 .trend { font-size: 19px; line-height: 1.3; margin-bottom: 14px; }
-.trend.hoch { color: var(--gruen); } .trend.runter { color: var(--gelb); }
+.trend.hoch { color: var(--erfolg); text-shadow: 0 0 12px rgba(0,170,255,.8); } .trend.runter { color: var(--gelb); }
 .wahl { display: flex; gap: 7px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
 .wahl::-webkit-scrollbar { display: none; }
 .wahl button { flex-shrink: 0; padding: 8px 14px; border-radius: 30px; border: 1px solid rgba(140,200,255,.22); background: rgba(255,255,255,.04); font-family: var(--orbitron); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
@@ -383,13 +383,14 @@ const ZIEL_MIN = 10, ZIEL_MAX = 1000, MIN_MAX = 600;
 /* Sportarten (seit 1.1). Nur Ausdauer an Geräten oder zu Fuß, kein Schwimmen und kein Fußball (Ibos Wunsch).
    km: ob es eine Strecke gibt. stufe: wie die Stufe heißt, null = keine Stufe. bei: für Sätze wie „… beim Joggen“. */
 const SPORT = {
-  crosstrainer: { name: 'Crosstrainer', farbe: '#00aaff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Crosstrainer' },
-  joggen:       { name: 'Joggen',       farbe: '#2fcf78', km: true,  stufe: null,          bei: 'beim Joggen' },
-  laufband:     { name: 'Laufband',     farbe: '#22d3c5', km: true,  stufe: 'TEMPO-STUFE', bei: 'auf dem Laufband' },
-  gehen:        { name: 'Gehen',        farbe: '#ffc83d', km: true,  stufe: null,          bei: 'beim Gehen' },
-  heimtrainer:  { name: 'Heimtrainer',  farbe: '#ff9a3d', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Heimtrainer' },
-  rudern:       { name: 'Rudergerät',   farbe: '#a98bff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Rudergerät' },
-  seilspringen: { name: 'Seilspringen', farbe: '#ff6bb5', km: false, stufe: null,          bei: 'beim Seilspringen' }
+  crosstrainer: { name: 'Crosstrainer', farbe: '#00aaff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Crosstrainer' },   // VORIX-Blau
+  joggen:       { name: 'Joggen',       farbe: '#ffffff', km: true,  stufe: null,          bei: 'beim Joggen' },            // Weiß
+  laufband:     { name: 'Laufband',     farbe: '#8fdcff', km: true,  stufe: 'TEMPO-STUFE', bei: 'auf dem Laufband' },       // Hellblau
+  gehen:        { name: 'Gehen',        farbe: '#d2ebff', km: true,  stufe: null,          bei: 'beim Gehen' },             // Eisblau
+  heimtrainer:  { name: 'Heimtrainer',  farbe: '#3a75ff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Heimtrainer' },    // Königsblau
+  rudern:       { name: 'Rudergerät',   farbe: '#5ce8ff', km: true,  stufe: 'WIDERSTAND',  bei: 'auf dem Rudergerät' },     // Türkisblau
+  seilspringen: { name: 'Seilspringen', farbe: '#1d4fd8', km: false, stufe: null,          bei: 'beim Seilspringen' }       // Dunkelblau
+  /* Nur Blau- und Weißtöne, kein Grün und nichts Buntes (Ibo, 30.12.2026). */
 };
 const SPORT_REIHE = ['crosstrainer', 'joggen', 'laufband', 'gehen', 'heimtrainer', 'rudern', 'seilspringen'];
 const STANDARD_SPORT = 'crosstrainer';                                     // alte Einträge ohne Sportart waren alle Crosstrainer
@@ -715,7 +716,7 @@ function zeichneAnalyse() {
   }
   if (mitZiel) html += '<div class="ziellinie" style="bottom:' + (26 + Math.round(daten.ziel / max * 120)) + 'px"></div>';
   $('aBalken').innerHTML = html;
-  $('aLegende').textContent = m.name + (alleSporte ? '' : ' (nur ' + SPORT[aSport].name + ')') + ', die letzten 8 Wochen. Unten steht die Kalenderwoche, ganz rechts ist diese Woche.' + (mitZiel ? ' Die grüne Linie ist dein Ziel (' + daten.ziel + ' Min).' : '');
+  $('aLegende').textContent = m.name + (alleSporte ? '' : ' (nur ' + SPORT[aSport].name + ')') + ', die letzten 8 Wochen. Unten steht die Kalenderwoche, ganz rechts ist diese Woche.' + (mitZiel ? ' Die weiße gestrichelte Linie ist dein Ziel (' + daten.ziel + ' Min).' : '');
   for (const b of $('aWahl').children) b.className = b.dataset.m === metrik ? 'an' : '';
 
   // Durchschnitt seit dem ersten Training
